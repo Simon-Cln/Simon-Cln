@@ -10,8 +10,11 @@ Usage : uv run --with fonttools --with brotli python outils/profil.py ARCHIVO.wo
 # ruff: noqa: E501
 import hashlib
 import html
+import math
+import random
 import re
 import sys
+import zlib
 from pathlib import Path
 
 from fontTools.pens.boundsPen import BoundsPen
@@ -31,6 +34,7 @@ THEMES = {
         "trait": "#D2D2CC",
         "accent": "#DDF45B",
         "bord": "#A9BF2C",
+        "sur": "#17191B",
     },
     "sombre": {
         "ink": "#ECECE8",
@@ -38,6 +42,7 @@ THEMES = {
         "trait": "#30353B",
         "accent": "#DDF45B",
         "bord": "none",
+        "sur": "#17191B",
     },
 }
 
@@ -88,7 +93,7 @@ TEXTES = {
             ("SPECIFICATION", "use cases, contracts"),
             ("AGENTS", "write, check"),
             ("HUMAN REVIEW", "accepts or sends back"),
-            ("CODE", "back end, BFF, front end"),
+            ("CODE", "back, BFF, front"),
         ],
         "projets": ("PROJECTS", "REPOSITORIES"),
         "outils": [
@@ -496,45 +501,130 @@ def parcours(theme, faces, lang):
     return sheet.render()
 
 
+def wobble(rng, pts, amp=0.9, step=8.0):
+    """Points intermédiaires légèrement déplacés le long d'une ligne brisée : le tremblé de la main."""
+    out = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:], strict=False):
+        length = math.hypot(x1 - x0, y1 - y0) or 1.0
+        nx, ny = -(y1 - y0) / length, (x1 - x0) / length
+        bow = rng.uniform(-amp, amp)
+        steps = max(2, int(length / step))
+        for i in range(steps):
+            t = i / steps
+            off = bow * math.sin(math.pi * t) + rng.uniform(-amp, amp) * 0.35
+            out.append((x0 + (x1 - x0) * t + nx * off, y0 + (y1 - y0) * t + ny * off))
+    out.append((pts[-1][0] + rng.uniform(-amp, amp) * 0.4, pts[-1][1] + rng.uniform(-amp, amp) * 0.4))
+    return out
+
+
+def smooth(pts):
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for a, b in zip(pts[1:], pts[2:], strict=False):
+        d += f"Q{a[0]:.1f} {a[1]:.1f} {(a[0] + b[0]) / 2:.1f} {(a[1] + b[1]) / 2:.1f}"
+    return d + f"L{pts[-1][0]:.1f} {pts[-1][1]:.1f}"
+
+
+def stroke(rng, a, b, amp=0.8, over=2.4):
+    """Un trait tiré à la main : il tremble un peu et dépasse légèrement à chaque bout."""
+    length = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+    ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+    s, e = rng.uniform(0, over), rng.uniform(0, over)
+    return smooth(wobble(rng, [(a[0] - ux * s, a[1] - uy * s), (b[0] + ux * e, b[1] + uy * e)], amp))
+
+
+def sketch(rng, pts, closed=False, **options):
+    pairs = list(zip(pts, pts[1:], strict=False)) + ([(pts[-1], pts[0])] if closed else [])
+    return "".join(stroke(rng, a, b, **options) for a, b in pairs)
+
+
+def ring(rng, cx, cy, r, amp=0.7):
+    """Un cercle tracé d'un geste : pas tout à fait rond, et qui se referme en se recouvrant."""
+    start = rng.uniform(0, math.tau)
+    turn = math.tau + rng.uniform(0.25, 0.5)
+    drift = rng.uniform(-amp, amp)
+    pts = []
+    for i in range(21):
+        t = i / 20
+        radius = r + drift * math.sin(t * math.tau) + rng.uniform(-amp, amp) * 0.4 + t * rng.uniform(0, amp)
+        pts.append((cx + radius * math.cos(start + turn * t), cy + radius * math.sin(start + turn * t)))
+    return smooth(pts)
+
+
+def bend(rng, p0, p1, p2, p3, amp=0.7, steps=16):
+    pts = []
+    for i in range(steps + 1):
+        t = i / steps
+        k = [(1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t**2, t**3]
+        x = sum(w * p[0] for w, p in zip(k, (p0, p1, p2, p3), strict=True))
+        y = sum(w * p[1] for w, p in zip(k, (p0, p1, p2, p3), strict=True))
+        pts.append((x + rng.uniform(-amp, amp) * 0.5, y + rng.uniform(-amp, amp) * 0.5))
+    return smooth(pts)
+
+
+def hatch(rng, a, b, c, d, n=5):
+    """Hachures en zigzag entre le côté a-b et le côté d-c d'un quadrilatère."""
+    pts = []
+    for i in range(n + 1):
+        t = min(1.0, max(0.0, i / n + rng.uniform(-0.04, 0.04)))
+        pts.append(lerp(a, b, t) if i % 2 == 0 else lerp(d, c, t))
+    return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+
+
+def inset(a, b, c, d, k=0.14):
+    center = ((a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4)
+    return [lerp(p, center, k) for p in (a, b, c, d)]
+
+
 def usine(theme, faces, lang):
-    """Le circuit de l'usine agentique : un point parcourt la chaîne et repasse par la revue."""
+    """Le circuit de l'usine agentique, dessiné comme un croquis de carnet."""
     c, t = THEMES[theme], TEXTES[lang]
+    rng = random.Random(42)
     steps = t["etapes"]
     xs = [70, 335, 600, 865, 1130]
     y = 196
-    sheet = Sheet(
-        theme,
-        330,
-        f"{t['usine'][0].capitalize()} : " + " → ".join(name.lower() for name, _ in steps),
-    )
+    sheet = Sheet(theme, 330, f"{t['usine'][0].capitalize()} : " + " → ".join(name.lower() for name, _ in steps))
     sheet.text(faces["mono"], t["usine"][0], 14, X0, 42, c["ink"], 2.2, attrs=' class="p"')
     sheet.text(faces["mono"], t["usine"][1], 14, X1, 42, c["ink2"], 2.2, "end", ' class="p"')
     sheet.rule(62)
+    pen = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
     for i in range(len(xs) - 1):
+        a, b = (xs[i] + 15, y), (xs[i + 1] - 17, y)
+        head = stroke(rng, b, (b[0] - 10, y - 6), 0.4, 1) + stroke(rng, b, (b[0] - 10, y + 6), 0.4, 1)
         sheet.body.append(
-            f'<path class="f" pathLength="1" stroke="{c["ink2"]}" style="animation-delay:{0.3 + i * 0.25:.2f}s" d="M{xs[i] + 11} {y}H{xs[i + 1] - 11}"/>'
+            f'<path class="f" pathLength="1" {pen} stroke="{c["ink2"]}" style="animation-delay:{0.3 + i * 0.25:.2f}s;stroke-width:1.2" d="{stroke(rng, a, b, 1.3, 1)}"/>'
+            f'<path {pen} stroke="{c["ink2"]}" stroke-width="1.2" d="{head}"/>'
         )
     # Boucle de renvoi : de la revue humaine vers la spécification.
+    back = bend(rng, (xs[3], y - 15), (xs[3], y - 96), (xs[1], y - 96), (xs[1], y - 17), 1.2, 26)
+    tip = (xs[1], y - 15)
+    head = stroke(rng, tip, (tip[0] - 6, tip[1] - 10), 0.4, 1) + stroke(rng, tip, (tip[0] + 6, tip[1] - 10), 0.4, 1)
     sheet.body.append(
-        f'<path fill="none" stroke="{c["ink2"]}" stroke-width="1" stroke-dasharray="3 6" d="M{xs[3]} {y - 11}C{xs[3]} {y - 92} {xs[1]} {y - 92} {xs[1]} {y - 11}"/>'
-        f'<path fill="none" stroke="{c["ink2"]}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M{xs[1] - 5} {y - 19}L{xs[1]} {y - 11}L{xs[1] + 5} {y - 19}"/>'
+        f'<path {pen} stroke="{c["ink2"]}" stroke-width="1.1" stroke-dasharray="5 6" d="{back}"/>'
+        f'<path {pen} stroke="{c["ink2"]}" stroke-width="1.1" d="{head}"/>'
     )
-    sheet.text(
-        faces["mono"], t["renvoi"], 12, (xs[1] + xs[3]) / 2, y - 80, c["ink2"], 1.6, "middle"
-    )
+    sheet.text(faces["mono"], t["renvoi"], 12, (xs[1] + xs[3]) / 2, y - 86, c["ink2"], 1.6, "middle")
     for i, ((name, detail), x) in enumerate(zip(steps, xs, strict=True)):
         anchor = "start" if i == 0 else "end" if i == len(xs) - 1 else "middle"
         tx = x - 10 if i == 0 else x + 10 if i == len(xs) - 1 else x
         sheet.body.append(f'<g class="r" style="animation-delay:{0.3 + i * 0.25:.2f}s">')
         sheet.body.append(
-            f'<circle cx="{x}" cy="{y}" r="10" fill="none" stroke="{c["ink"]}" stroke-width="1.2"/>'
+            f'<path {pen} stroke="{c["ink"]}" stroke-width="1.3" d="{ring(rng, x, y, 11)}"/>'
+            f'<path {pen} stroke="{c["ink"]}" stroke-width="1" opacity=".4" d="{ring(rng, x, y, 11.6)}"/>'
         )
-        sheet.text(faces["mono"], name, 13, tx, y + 44, c["ink"], 1.8, anchor)
+        if i == 3:  # la revue humaine, passée au surligneur
+            half = faces["mono"].width(name, 13, 1.8) / 2 + 6
+            swipe = smooth(wobble(rng, [(tx - half, y + 40), (tx + half, y + 38)], 1.4, 30))
+            sheet.body.append(
+                f'<path class="f" pathLength="1" {pen} stroke="{c["accent"]}" style="animation-delay:1.6s;stroke-width:17;stroke-linecap:butt" d="{swipe}"/>'
+            )
+            sheet.text(faces["mono"], name, 13, tx, y + 44, "#17191B", 1.8, anchor)
+        else:
+            sheet.text(faces["mono"], name, 13, tx, y + 44, c["ink"], 1.8, anchor)
         sheet.text(faces["texte"], detail, 18, tx, y + 72, c["ink2"], 0.15, anchor)
         sheet.body.append("</g>")
-    route = f"M{xs[0]} {y}H{xs[3]}V{y - 11}C{xs[3]} {y - 92} {xs[1]} {y - 92} {xs[1]} {y - 11}V{y}H{xs[4]}"
+    route = f"M{xs[0]} {y}H{xs[3]}V{y - 15}C{xs[3]} {y - 96} {xs[1]} {y - 96} {xs[1]} {y - 17}V{y}H{xs[4]}"
     sheet.body.append(
-        f'<circle r="6.5" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1">'
+        f'<circle r="6" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1">'
         f'<animateMotion dur="11s" repeatCount="indefinite" path="{route}"/></circle>'
     )
     return sheet.render()
@@ -553,48 +643,55 @@ def lerp(a, b, t):
 
 
 def vignette(name, c):
-    """Petit dessin au trait (132 × 132) propre à chaque projet."""
-    ink, line, faint, accent, edge = c["ink"], c["ink2"], c["trait"], c["accent"], c["bord"]
-    dot = f'fill="{accent}" stroke="{edge}" stroke-width="1"'
+    """Croquis (132 × 132) propre à chaque projet : traits tirés à la main, jaune au surligneur."""
+    rng = random.Random(zlib.crc32(name.encode()))
+    ink, line, faint, accent, dark = c["ink"], c["ink2"], c["trait"], c["accent"], c["sur"]
     out = []
+
+    def pen(d, colour=line, width=1.15, extra=""):
+        out.append(f'<path stroke="{colour}" stroke-width="{width}" {extra} d="{d}"/>')
+
+    def twice(make, colour=line, width=1.15):
+        pen(make(), colour, width)
+        pen(make(), colour, width * 0.85, 'opacity=".4"')
+
+    def marker(d, width, delay=0.6, cap="butt"):
+        out.append(
+            f'<path class="f" pathLength="1" stroke="{accent}" style="animation-delay:{delay:.2f}s;stroke-width:{width};stroke-linecap:{cap}" d="{d}"/>'
+        )
+
     if name == "jepa-demo":
-        masked = {(0, 4), (1, 1), (1, 5), (4, 0), (4, 2), (5, 4), (0, 1), (3, 0), (5, 1)}
-        target = [(2, 3), (2, 4), (3, 3), (3, 4)]
-        for r in range(6):
-            for k in range(6):
-                x, y = k * 22 + 1, r * 22 + 1
-                if (r, k) in target:
-                    delay = target.index((r, k)) * 0.35
-                    out.append(
-                        f'<rect class="v" style="animation-delay:{delay:.2f}s" x="{x}" y="{y}" width="18" height="18" rx="2" {dot}/>'
-                    )
-                elif (r, k) in masked:
-                    out.append(
-                        f'<rect x="{x}" y="{y}" width="18" height="18" rx="2" fill="{faint}" stroke="none"/>'
-                    )
-                else:
-                    out.append(
-                        f'<rect x="{x}" y="{y}" width="18" height="18" rx="2" stroke="{faint}"/>'
-                    )
+        cell, ox = 24, 6
+        corner = lambda r, k: (ox + k * cell, ox + r * cell)  # noqa: E731
+        block = inset(corner(1, 2), corner(1, 4), corner(3, 4), corner(3, 2), 0.1)
+        marker(hatch(rng, *block, n=9), 6.5, cap="round")
+        for r, k in ((0, 0), (0, 3), (2, 0), (3, 1), (4, 3), (4, 4), (1, 0)):
+            quad = inset(corner(r, k), corner(r, k + 1), corner(r + 1, k + 1), corner(r + 1, k), 0.16)
+            pen(hatch(rng, *quad, n=4), line, 0.9, 'opacity=".6"')
+        for i in range(6):
+            pen(stroke(rng, corner(i, 0), corner(i, 5)), line)
+            pen(stroke(rng, corner(0, i), corner(5, i)), line)
     elif name == "immo_diffusion":
-        out.append(f'<rect x="1" y="12" width="130" height="108" rx="3" stroke="{faint}"/>')
-        out.append(f'<path stroke="{line}" d="M24 98V58L52 36L80 58V98ZM46 98V76H58V98"/>')
-        out.append(f'<path stroke="{line}" stroke-dasharray="3 4" d="M80 98V66H110V98Z"/>')
-        out.append(
-            f'<g class="g"><path stroke="{ink}" d="M66 12V120"/><circle cx="66" cy="66" r="5.5" {dot}/></g>'
-        )
+        pen(stroke(rng, (6, 99), (126, 99), 1.2), faint)
+        twice(lambda: sketch(rng, [(24, 98), (24, 58), (52, 35), (80, 58), (80, 98)]))
+        pen(sketch(rng, [(46, 98), (46, 76), (58, 76), (58, 98)]), line)
+        pen(sketch(rng, [(80, 66), (112, 66), (112, 98)]), line, 1.15, 'stroke-dasharray="4 4"')
+        out.append('<g class="g">')
+        marker(smooth(wobble(rng, [(66, 20), (66, 112)], 1.2, 30)), 9, 0.4)
+        pen(stroke(rng, (66, 22), (66, 110), 0.9), dark, 1.3)
+        out.append("</g>")
     elif name == "pulse-ai":
-        out.append(f'<rect x="36" y="4" width="60" height="124" rx="11" stroke="{line}"/>')
-        out.append(f'<path stroke="{ink}" d="M45 58H56L62 42L70 76L76 58H86"/>')
-        out.append(f'<path stroke="{faint}" d="M45 92H87M45 104H74"/>')
-        out.append(f'<circle class="v" cx="86" cy="58" r="4.5" {dot}/>')
+        frame = [(46, 5), (86, 5), (95, 14), (95, 118), (86, 127), (46, 127), (37, 118), (37, 14)]
+        twice(lambda: smooth(wobble(rng, [*frame, frame[0], frame[1]], 0.6, 12)))
+        marker(smooth(wobble(rng, [(43, 60), (89, 59)], 1.2, 30)), 13)
+        pen(sketch(rng, [(45, 60), (56, 60), (62, 43), (70, 78), (76, 60), (87, 60)], amp=0.5, over=1), dark, 1.5)
+        pen(stroke(rng, (45, 94), (87, 94)) + stroke(rng, (45, 106), (72, 106)), faint)
     elif name == "PATHFINDER.ai":
-        out.append(f'<rect x="6" y="22" width="52" height="72" rx="3" stroke="{line}"/>')
-        out.append(f'<path stroke="{faint}" d="M15 38H49M15 50H49M15 62H38"/>')
-        out.append(f'<path stroke="{line}" stroke-dasharray="3 4" d="M58 58C82 58 78 90 96 90"/>')
-        out.append(
-            f'<circle cx="110" cy="90" r="15" stroke="{line}"/><circle class="v" cx="110" cy="90" r="5.5" {dot}/>'
-        )
+        twice(lambda: sketch(rng, [(8, 22), (56, 22), (56, 94), (8, 94)], closed=True))
+        pen(stroke(rng, (16, 38), (48, 38)) + stroke(rng, (16, 50), (48, 50)) + stroke(rng, (16, 62), (37, 62)), faint)
+        pen(bend(rng, (60, 58), (84, 58), (76, 90), (92, 90)), line, 1.15, 'stroke-dasharray="4 4"')
+        marker(hatch(rng, (102, 84), (118, 84), (118, 96), (102, 96), n=5), 5, cap="round")
+        twice(lambda: ring(rng, 110, 90, 15))
     elif name in ("Blob_IA", "Graph_Scheduling"):
         if name == "Blob_IA":
             pts = [(12, 66), (40, 26), (46, 98), (76, 58), (84, 114), (108, 22), (120, 80)]
@@ -604,58 +701,33 @@ def vignette(name, c):
             pts = [(10, 66), (48, 30), (48, 102), (88, 30), (88, 102), (124, 66)]
             edges = [(0, 1), (0, 2), (1, 3), (2, 4), (1, 4), (3, 5), (4, 5)]
             best = [0, 2, 4, 5]
+        marker(smooth(wobble(rng, [pts[i] for i in best], 1.2, 30)), 9, cap="round")
         chosen = set(zip(best, best[1:], strict=False))
         for a, b in edges:
-            on = (a, b) in chosen
-            out.append(
-                f'<path stroke="{ink if on else faint}" stroke-width="{1.8 if on else 1.2}" d="M{pts[a][0]} {pts[a][1]}L{pts[b][0]} {pts[b][1]}"/>'
-            )
-        for i, (x, y) in enumerate(pts):
-            if i in best:
-                delay = best.index(i) * 0.3
-                out.append(
-                    f'<circle class="v" style="animation-delay:{delay:.2f}s" cx="{x}" cy="{y}" r="6" {dot}/>'
-                )
+            if (a, b) in chosen:
+                pen(stroke(rng, pts[a], pts[b], 0.7, 0), dark, 1.5)
             else:
-                out.append(f'<circle cx="{x}" cy="{y}" r="4.5" fill="{faint}" stroke="none"/>')
+                pen(stroke(rng, pts[a], pts[b], 0.9, 0), line, 1, 'opacity=".55"')
+        for i, (x, y) in enumerate(pts):
+            pen(ring(rng, x, y, 5 if i in best else 3.6, 0.5), dark if i in best else line, 1.3 if i in best else 1)
     elif name == "DataCamp_":
-        out.append(f'<path stroke="{line}" d="M6 66Q66 8 126 66Q66 124 6 66Z"/>')
-        out.append(f'<circle cx="66" cy="66" r="25" stroke="{line}"/>')
-        out.append(f'<circle class="v" cx="66" cy="66" r="9" {dot}/>')
-        out.append(
-            f'<path stroke="{faint}" d="M0 30H14M118 30H132M0 102H14M118 102H132M0 30V44M132 30V44M0 102V88M132 102V88"/>'
-        )
+        twice(lambda: bend(rng, (6, 66), (40, 12), (92, 12), (126, 66)))
+        pen(bend(rng, (6, 66), (40, 116), (92, 116), (126, 66)), line)
+        for x, y, dx, dy in ((34, 34, -5, -9), (52, 25, -2, -10), (72, 24, 2, -10), (92, 31, 5, -9)):
+            pen(stroke(rng, (x, y), (x + dx, y + dy), 0.3, 0), line)
+        marker(hatch(rng, (57, 59), (75, 59), (75, 74), (57, 74), n=6), 5, cap="round")
+        twice(lambda: ring(rng, 66, 66, 24))
+        pen(ring(rng, 66, 66, 10, 0.5), dark, 1.3)
     elif name == "rubiks-cube":
-        top, right, low_r, low, low_l, left, mid = (
-            (66, 12),
-            (112, 39),
-            (112, 93),
-            (66, 120),
-            (20, 93),
-            (20, 39),
-            (66, 66),
-        )
+        top, right, low_r, low, low_l, left, mid = (66, 12), (112, 39), (112, 93), (66, 120), (20, 93), (20, 39), (66, 66)
         quads = [(left, top, right, mid), (left, mid, low, low_l), (mid, right, low_r, low)]
         a, b, d, e = quads[0]
-        cell = [
-            lerp(lerp(a, b, u), lerp(e, d, u), v)
-            for u, v in ((1 / 3, 1 / 3), (2 / 3, 1 / 3), (2 / 3, 2 / 3), (1 / 3, 2 / 3))
-        ]
-        out.append(
-            f'<path class="v" {dot} d="M' + "L".join(f"{x:.1f} {y:.1f}" for x, y in cell) + 'Z"/>'
-        )
+        cell = [lerp(lerp(a, b, u), lerp(e, d, u), v) for u, v in ((1 / 3, 1 / 3), (2 / 3, 1 / 3), (2 / 3, 2 / 3), (1 / 3, 2 / 3))]
+        marker(hatch(rng, *inset(*cell, 0.12), n=6), 4, cap="round")
         for p, q, r, s in quads:
-            out.append(
-                f'<path stroke="{line}" d="M'
-                + "L".join(f"{x} {y}" for x, y in (p, q, r, s))
-                + 'Z"/>'
-            )
+            pen(sketch(rng, [p, q, r, s], closed=True, amp=0.6), line)
             for k in (1 / 3, 2 / 3):
-                m, n = lerp(p, q, k), lerp(s, r, k)
-                u, v = lerp(p, s, k), lerp(q, r, k)
-                out.append(
-                    f'<path stroke="{faint}" d="M{m[0]:.1f} {m[1]:.1f}L{n[0]:.1f} {n[1]:.1f}M{u[0]:.1f} {u[1]:.1f}L{v[0]:.1f} {v[1]:.1f}"/>'
-                )
+                pen(stroke(rng, lerp(p, q, k), lerp(s, r, k), 0.5, 0) + stroke(rng, lerp(p, s, k), lerp(q, r, k), 0.5, 0), line, 0.9, 'opacity=".5"')
     return "".join(out)
 
 
