@@ -21,8 +21,8 @@ W = 1200
 X0, X1 = 36, 1164
 
 THEMES = {
-    "clair": {"ink": "#17191B", "ink2": "#6E7175", "trait": "#D2D2CC", "accent": "#2443F5"},
-    "sombre": {"ink": "#ECECE8", "ink2": "#94989D", "trait": "#30353B", "accent": "#7C91FF"},
+    "clair": {"ink": "#17191B", "ink2": "#6E7175", "trait": "#D2D2CC", "accent": "#DDF45B", "bord": "#A9BF2C"},
+    "sombre": {"ink": "#ECECE8", "ink2": "#94989D", "trait": "#30353B", "accent": "#DDF45B", "bord": "none"},
 }
 
 PARCOURS = [
@@ -206,13 +206,21 @@ def ouverture(theme, faces):
 
     gy, gh = top - 40, word_h + 80
     matrix = "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0"
-    noise = f'<feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="{matrix}"/>'
+    seeds = ";".join(str(n) for n in (3, 17, 5, 23, 8, 29, 2, 19, 13, 31, 7, 27, 4, 21, 9, 25, 6, 11))
+    noise = (
+        '<feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11">'
+        f'<animate attributeName="seed" begin="venir.begin" dur="3.6s" values="{seeds}" calcMode="discrete" fill="freeze"/>'
+        f'</feTurbulence><feColorMatrix type="matrix" values="{matrix}"/>'
+    )
     box = f'filterUnits="userSpaceOnUse" x="0" y="{gy:.0f}" width="{W}" height="{gh:.0f}" color-interpolation-filters="sRGB"'
     sheet.extra_defs.append(
-        f'<filter id="mot" {box}>{noise}<feComponentTransfer result="m"><feFuncA type="linear" slope="16" intercept="-10.6">'
-        '<animate id="venir" attributeName="intercept" begin="0s;partir.end+1.2s" dur="3.2s" values="-10.6;-9.4;-6.5;1" keyTimes="0;.25;.7;1" fill="freeze"/>'
+        # Le mot sort du bruit : flou qui se resserre, grain qui change à chaque pas, seuil qui descend.
+        f'<filter id="mot" {box}><feGaussianBlur in="SourceGraphic" stdDeviation="0" result="b">'
+        '<animate attributeName="stdDeviation" begin="venir.begin" dur="3.6s" values="30;16;5;0" keyTimes="0;.35;.75;1" fill="freeze"/>'
+        f'</feGaussianBlur>{noise}<feComponentTransfer result="m"><feFuncA type="linear" slope="16" intercept="-10.6">'
+        '<animate id="venir" attributeName="intercept" begin="0s;partir.end+1.2s" dur="3.6s" values="-10.6;-8.6;-5.5;1" keyTimes="0;.3;.75;1" fill="freeze"/>'
         '<animate id="partir" attributeName="intercept" begin="venir.end+18s" dur="1.4s" values="1;-10.6" fill="freeze"/>'
-        '</feFuncA></feComponentTransfer><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>'
+        '</feFuncA></feComponentTransfer><feComposite in="b" in2="m" operator="in"/></filter>'
         f'<filter id="grain" {box}>{noise}<feComponentTransfer result="m"><feFuncA type="linear" slope="16" intercept="-9.9"/>'
         '</feComponentTransfer><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>'
         '<radialGradient id="fondu"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
@@ -220,8 +228,14 @@ def ouverture(theme, faces):
     )
     sheet.body.append(
         f'<g mask="url(#bords)"><rect x="0" y="{gy:.0f}" width="{W}" height="{gh:.0f}" fill="{c["ink"]}" filter="url(#grain)" opacity="0">'
-        '<animate attributeName="opacity" begin="venir.begin" dur="3.2s" values="0;.8;.6;0" keyTimes="0;.2;.7;1" fill="freeze"/></rect></g>'
-        f'<g filter="url(#mot)"><path fill="{c["ink"]}" d="{s_path}{stem}{ca_path}"/><path fill="{c["accent"]}" d="{dot}"/></g>'
+        '<animate attributeName="opacity" begin="venir.begin" dur="3.6s" values="0;.8;.6;0" keyTimes="0;.2;.7;1" fill="freeze"/></rect></g>'
+        f'<path fill="{c["ink"]}" filter="url(#mot)" d="{s_path}{stem}{ca_path}"/>'
+        # Le point du i tombe en dernier, dans la couleur de l'avatar.
+        f'<path fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1" opacity="0" d="{dot}">'
+        '<animate attributeName="opacity" begin="venir.end-0.2s" dur=".25s" values="0;1" fill="freeze"/>'
+        '<animate attributeName="opacity" begin="partir.begin" dur=".4s" values="1;0" fill="freeze"/>'
+        '<animateTransform attributeName="transform" type="translate" begin="venir.end-0.2s" dur="1s" values="0 -46;0 0" '
+        'calcMode="spline" keyTimes="0;1" keySplines=".19 1 .22 1" fill="freeze"/></path>'
     )
 
     lines = (
@@ -271,7 +285,7 @@ def parcours(theme, faces):
         sheet.body.append(f'<g class="r" style="animation-delay:{delay + 0.2:.2f}s">')
         if period.endswith("—"):
             sheet.body.append(
-                f'<circle class="d" cx="{X0 + 5}" cy="{top + 21}" r="4.5" fill="{c["accent"]}"/>'
+                f'<circle class="d" cx="{X0 + 5}" cy="{top + 21}" r="5" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>'
             )
             sheet.text(faces["mono"], period, 14, X0 + 22, top + 26, c["ink"], 1.6)
         else:
@@ -313,10 +327,11 @@ def carte(theme, faces, projet, column, order):
     sheet.text(faces["fin"], name, size, x0 - 2, 136, c["ink"], 0.4)
     for n, line in enumerate(lines):
         sheet.text(faces["texte"], line, 21, x0, 186 + n * 31, c["ink2"], 0.15)
-    ax, ay = x1 - 26, 112
+    ax, ay = x1 - 32, 112
     sheet.body.append(
-        f'<path fill="none" stroke="{c["accent"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" '
-        f'd="M{ax} {ay + 24}L{ax + 24} {ay}M{ax + 6} {ay}H{ax + 24}V{ay + 18}"/></g>'
+        f'<circle cx="{ax + 12}" cy="{ay + 12}" r="19" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>'
+        f'<path fill="none" stroke="#17191B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" '
+        f'd="M{ax + 5} {ay + 19}L{ax + 19} {ay + 5}M{ax + 8} {ay + 5}H{ax + 19}V{ay + 16}"/></g>'
     )
     return sheet.render()
 
