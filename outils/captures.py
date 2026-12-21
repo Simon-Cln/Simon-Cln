@@ -21,6 +21,9 @@ TONES = {
 }
 # projet : (fichier, image du GIF, recadrage dans la source)
 SOURCES = {
+    "computervisionlesson": ("chouette.jpg", 0, (180, 0, 1340, 530)),
+    "ah-ctt": ("ahctt.gif", 15, (0, 0, 960, 438)),
+    "jepa-demo": ("jepa.jpg", 0, (40, 130, 1460, 778)),
     "blob-ia": ("blob.gif", 360, (380, 60, 1880, 745)),
     "graph-scheduling": ("graph.gif", 93, (240, 300, 1600, 921)),
     "pathfinder-ai": ("pathfinder.gif", 283, (0, 40, 1280, 624)),
@@ -50,9 +53,9 @@ def main():
     pictures = {name: frame(src / f, i, crop) for name, (f, i, crop) in SOURCES.items()}
     pictures["immo-diffusion"] = immo(src)
     # Rubik : on ne garde que la fenêtre du simulateur, posée sur un fond clair au bon format.
-    window = frame(src / "rubiks.gif", 50, (32, 42, 418, 296))
+    window = frame(src / "rubiks.gif", 50, (42, 44, 418, 296))
     pictures["rubiks-cube"] = Image.new("RGB", (556, 254), (250, 250, 250))
-    pictures["rubiks-cube"].paste(window, (85, 0))
+    pictures["rubiks-cube"].paste(window, (90, 1))
     x0, y0, x1, y1 = (v * 2 for v in BOX)
     for name, picture in pictures.items():
         grey = ImageOps.autocontrast(ImageOps.grayscale(picture), cutoff=1)

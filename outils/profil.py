@@ -185,6 +185,24 @@ PARCOURS = [
 # (dépôt, techniques, année, {langue: description})
 PROJETS = [
     (
+        "ComputerVisionLesson",
+        "REACT / FASTAPI",
+        "2026",
+        {
+            "fr": "Chouette : plateforme locale pour apprendre la computer vision, le deep learning et la physical AI. Leçons, notebooks exécutés, checks de comportement, tuteur.",
+            "en": "Chouette: a local platform to learn computer vision, deep learning and physical AI. Lessons, executed notebooks, behaviour checks, tutor.",
+        },
+    ),
+    (
+        "AH_CTT",
+        "PYTHON / REACT",
+        "2026",
+        {
+            "fr": "Détection de défauts sur de très grands scans avec très peu d’annotations : DINOv2 gelé, sonde linéaire, site local d’inspection.",
+            "en": "Defect detection on very large scans with very few annotations: frozen DINOv2, linear probe, local inspection site.",
+        },
+    ),
+    (
         "jepa-demo",
         "NEXT.JS / PYTHON",
         "2026",
@@ -254,6 +272,33 @@ PROJETS = [
         {
             "fr": "Simulateur et solveur de Rubik’s Cube.",
             "en": "Rubik’s Cube simulator and solver.",
+        },
+    ),
+    (
+        "AssemblySimulator",
+        "JAVA",
+        "2023",
+        {
+            "fr": "Simulateur d’assembleur : unité arithmétique, mémoire, pile et exécution de programmes.",
+            "en": "Assembly simulator: arithmetic unit, memory, stack and program execution.",
+        },
+    ),
+    (
+        "Smith_Waterman_Algorithm",
+        "JAVA",
+        "2023",
+        {
+            "fr": "Alignement local de séquences d’ADN par l’algorithme de Smith-Waterman.",
+            "en": "Local DNA sequence alignment with the Smith-Waterman algorithm.",
+        },
+    ),
+    (
+        "Semaphore_Process",
+        "JAVA",
+        "2023",
+        {
+            "fr": "Synchronisation de processus par sémaphores : producteur et consommateur.",
+            "en": "Process synchronisation with semaphores: producer and consumer.",
         },
     ),
 ]
@@ -562,7 +607,10 @@ def ligne(theme, faces, projet, order, lang, wide):
         f'<path fill="none" stroke="#17191B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" '
         f'd="M{ax + 9} {ay + 19}L{ax + 19} {ay + 9}M{ax + 11} {ay + 9}H{ax + 19}V{ay + 17}"/>'
     )
-    sheet.text(faces["fin"], name, 50, X0 - 2, 124, c["ink"], 0.4)
+    size = 50
+    while faces["fin"].width(name, size, 0.4) > right - X0 - 50:
+        size -= 1
+    sheet.text(faces["fin"], name, size, X0 - 2, 124, c["ink"], 0.4)
     for n, line in enumerate(lines):
         sheet.text(faces["texte"], line, 21, X0, 168 + n * 30, c["ink2"], 0.15)
     sheet.body.append("</g>")
