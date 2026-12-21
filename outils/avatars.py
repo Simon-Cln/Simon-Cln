@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 import resvg_py
-from bandeau import draw
+from profil import draw
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
@@ -64,6 +64,19 @@ def main():
             grain("fond", -9.7) + grain("disque", -7.2),
         ),
     }
+    word = centered(thin, "sica", 520, axis="w")
+    colours = {
+        "nuit": ("#14213D", "#F3F3F0"),
+        "sapin": ("#17352B", "#EDEBDD"),
+        "bordeaux": ("#4A1722", "#F4E9E4"),
+        "bleu-vif": ("#2443F5", "#FFFFFF"),
+        "orange": ("#FF5A00", "#17191B"),
+        "sable": ("#E6DCC8", "#17191B"),
+        "lilas": ("#CDC6F5", "#1B1740"),
+        "citron": ("#DDF45B", "#17191B"),
+    }
+    for name, (bg, fg) in colours.items():
+        variants[f"mot-{name}"] = svg(bg, f'<path fill="{fg}" d="{word}"/>')
     out = Path(__file__).resolve().parent.parent / "avatars"
     out.mkdir(exist_ok=True)
     for name, content in variants.items():
