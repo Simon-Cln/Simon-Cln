@@ -10,11 +10,8 @@ Usage : uv run --with fonttools --with brotli python outils/profil.py ARCHIVO.wo
 # ruff: noqa: E501
 import hashlib
 import html
-import math
-import random
 import re
 import sys
-import zlib
 from pathlib import Path
 
 from fontTools.pens.boundsPen import BoundsPen
@@ -57,7 +54,8 @@ TEXTES = {
         "autre": ("ENGLISH VERSION", "README.en.md"),
         "parcours": "PARCOURS",
         "usine": ("USINE AGENTIQUE", "SPEC-DRIVEN DEVELOPMENT"),
-        "renvoi": "RENVOI",
+        "regle": "LA REVUE PEUT RENVOYER À LA SPÉCIFICATION",
+        "capture": "capture du projet",
         "etapes": [
             ("BESOIN", "sources, décisions"),
             ("SPÉCIFICATION", "cas d’usage, contrats"),
@@ -87,7 +85,8 @@ TEXTES = {
         "autre": ("VERSION FRANÇAISE", "README.md"),
         "parcours": "EXPERIENCE",
         "usine": ("AGENTIC SOFTWARE FACTORY", "SPEC-DRIVEN DEVELOPMENT"),
-        "renvoi": "SENT BACK",
+        "regle": "THE REVIEW CAN SEND WORK BACK TO THE SPECIFICATION",
+        "capture": "project screenshot",
         "etapes": [
             ("NEED", "sources, decisions"),
             ("SPECIFICATION", "use cases, contracts"),
@@ -501,132 +500,38 @@ def parcours(theme, faces, lang):
     return sheet.render()
 
 
-def wobble(rng, pts, amp=0.9, step=8.0):
-    """Points intermédiaires légèrement déplacés le long d'une ligne brisée : le tremblé de la main."""
-    out = []
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:], strict=False):
-        length = math.hypot(x1 - x0, y1 - y0) or 1.0
-        nx, ny = -(y1 - y0) / length, (x1 - x0) / length
-        bow = rng.uniform(-amp, amp)
-        steps = max(2, int(length / step))
-        for i in range(steps):
-            t = i / steps
-            off = bow * math.sin(math.pi * t) + rng.uniform(-amp, amp) * 0.35
-            out.append((x0 + (x1 - x0) * t + nx * off, y0 + (y1 - y0) * t + ny * off))
-    out.append((pts[-1][0] + rng.uniform(-amp, amp) * 0.4, pts[-1][1] + rng.uniform(-amp, amp) * 0.4))
-    return out
-
-
-def smooth(pts):
-    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
-    for a, b in zip(pts[1:], pts[2:], strict=False):
-        d += f"Q{a[0]:.1f} {a[1]:.1f} {(a[0] + b[0]) / 2:.1f} {(a[1] + b[1]) / 2:.1f}"
-    return d + f"L{pts[-1][0]:.1f} {pts[-1][1]:.1f}"
-
-
-def stroke(rng, a, b, amp=0.8, over=2.4):
-    """Un trait tiré à la main : il tremble un peu et dépasse légèrement à chaque bout."""
-    length = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
-    ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
-    s, e = rng.uniform(0, over), rng.uniform(0, over)
-    return smooth(wobble(rng, [(a[0] - ux * s, a[1] - uy * s), (b[0] + ux * e, b[1] + uy * e)], amp))
-
-
-def sketch(rng, pts, closed=False, **options):
-    pairs = list(zip(pts, pts[1:], strict=False)) + ([(pts[-1], pts[0])] if closed else [])
-    return "".join(stroke(rng, a, b, **options) for a, b in pairs)
-
-
-def ring(rng, cx, cy, r, amp=0.7):
-    """Un cercle tracé d'un geste : pas tout à fait rond, et qui se referme en se recouvrant."""
-    start = rng.uniform(0, math.tau)
-    turn = math.tau + rng.uniform(0.25, 0.5)
-    drift = rng.uniform(-amp, amp)
-    pts = []
-    for i in range(21):
-        t = i / 20
-        radius = r + drift * math.sin(t * math.tau) + rng.uniform(-amp, amp) * 0.4 + t * rng.uniform(0, amp)
-        pts.append((cx + radius * math.cos(start + turn * t), cy + radius * math.sin(start + turn * t)))
-    return smooth(pts)
-
-
-def bend(rng, p0, p1, p2, p3, amp=0.7, steps=16):
-    pts = []
-    for i in range(steps + 1):
-        t = i / steps
-        k = [(1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t**2, t**3]
-        x = sum(w * p[0] for w, p in zip(k, (p0, p1, p2, p3), strict=True))
-        y = sum(w * p[1] for w, p in zip(k, (p0, p1, p2, p3), strict=True))
-        pts.append((x + rng.uniform(-amp, amp) * 0.5, y + rng.uniform(-amp, amp) * 0.5))
-    return smooth(pts)
-
-
-def hatch(rng, a, b, c, d, n=5):
-    """Hachures en zigzag entre le côté a-b et le côté d-c d'un quadrilatère."""
-    pts = []
-    for i in range(n + 1):
-        t = min(1.0, max(0.0, i / n + rng.uniform(-0.04, 0.04)))
-        pts.append(lerp(a, b, t) if i % 2 == 0 else lerp(d, c, t))
-    return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
-
-
-def inset(a, b, c, d, k=0.14):
-    center = ((a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4)
-    return [lerp(p, center, k) for p in (a, b, c, d)]
-
-
 def usine(theme, faces, lang):
-    """Le circuit de l'usine agentique, dessiné comme un croquis de carnet."""
+    """L'usine agentique en une phrase composée : pas de schéma, seulement la chaîne et sa règle."""
     c, t = THEMES[theme], TEXTES[lang]
-    rng = random.Random(42)
-    steps = t["etapes"]
-    xs = [70, 335, 600, 865, 1130]
-    y = 196
-    sheet = Sheet(theme, 330, f"{t['usine'][0].capitalize()} : " + " → ".join(name.lower() for name, _ in steps))
+    steps = [name.lower() for name, _ in t["etapes"]]
+    size, gap, arrow = 64, 26, 44
+    sheet = Sheet(theme, 318, f"{t['usine'][0].capitalize()} : " + " → ".join(steps) + f". {t['regle'].capitalize()}.")
     sheet.text(faces["mono"], t["usine"][0], 14, X0, 42, c["ink"], 2.2, attrs=' class="p"')
     sheet.text(faces["mono"], t["usine"][1], 14, X1, 42, c["ink2"], 2.2, "end", ' class="p"')
     sheet.rule(62)
-    pen = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
-    for i in range(len(xs) - 1):
-        a, b = (xs[i] + 15, y), (xs[i + 1] - 17, y)
-        head = stroke(rng, b, (b[0] - 10, y - 6), 0.4, 1) + stroke(rng, b, (b[0] - 10, y + 6), 0.4, 1)
-        sheet.body.append(
-            f'<path class="f" pathLength="1" {pen} stroke="{c["ink2"]}" style="animation-delay:{0.3 + i * 0.25:.2f}s;stroke-width:1.2" d="{stroke(rng, a, b, 1.3, 1)}"/>'
-            f'<path {pen} stroke="{c["ink2"]}" stroke-width="1.2" d="{head}"/>'
-        )
-    # Boucle de renvoi : de la revue humaine vers la spécification.
-    back = bend(rng, (xs[3], y - 15), (xs[3], y - 96), (xs[1], y - 96), (xs[1], y - 17), 1.2, 26)
-    tip = (xs[1], y - 15)
-    head = stroke(rng, tip, (tip[0] - 6, tip[1] - 10), 0.4, 1) + stroke(rng, tip, (tip[0] + 6, tip[1] - 10), 0.4, 1)
-    sheet.body.append(
-        f'<path {pen} stroke="{c["ink2"]}" stroke-width="1.1" stroke-dasharray="5 6" d="{back}"/>'
-        f'<path {pen} stroke="{c["ink2"]}" stroke-width="1.1" d="{head}"/>'
-    )
-    sheet.text(faces["mono"], t["renvoi"], 12, (xs[1] + xs[3]) / 2, y - 86, c["ink2"], 1.6, "middle")
-    for i, ((name, detail), x) in enumerate(zip(steps, xs, strict=True)):
-        anchor = "start" if i == 0 else "end" if i == len(xs) - 1 else "middle"
-        tx = x - 10 if i == 0 else x + 10 if i == len(xs) - 1 else x
-        sheet.body.append(f'<g class="r" style="animation-delay:{0.3 + i * 0.25:.2f}s">')
-        sheet.body.append(
-            f'<path {pen} stroke="{c["ink"]}" stroke-width="1.3" d="{ring(rng, x, y, 11)}"/>'
-            f'<path {pen} stroke="{c["ink"]}" stroke-width="1" opacity=".4" d="{ring(rng, x, y, 11.6)}"/>'
-        )
-        if i == 3:  # la revue humaine, passée au surligneur
-            half = faces["mono"].width(name, 13, 1.8) / 2 + 6
-            swipe = smooth(wobble(rng, [(tx - half, y + 40), (tx + half, y + 38)], 1.4, 30))
+    x, y, row = X0, 150, 0
+    for i, word in enumerate(steps):
+        width = faces["fin"].width(word, size, 0.5)
+        if i and x + arrow + gap + width > X1:
+            x, y, row = X0, y + 84, row + 1
+        sheet.body.append(f'<g class="r" style="animation-delay:{0.2 + i * 0.14:.2f}s">')
+        if i:
+            ay = y - 21
             sheet.body.append(
-                f'<path class="f" pathLength="1" {pen} stroke="{c["accent"]}" style="animation-delay:1.6s;stroke-width:17;stroke-linecap:butt" d="{swipe}"/>'
+                f'<path fill="none" stroke="{c["ink2"]}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" '
+                f'd="M{x:.0f} {ay}H{x + arrow:.0f}M{x + arrow - 9:.0f} {ay - 8}L{x + arrow:.0f} {ay}L{x + arrow - 9:.0f} {ay + 8}"/>'
             )
-            sheet.text(faces["mono"], name, 13, tx, y + 44, "#17191B", 1.8, anchor)
-        else:
-            sheet.text(faces["mono"], name, 13, tx, y + 44, c["ink"], 1.8, anchor)
-        sheet.text(faces["texte"], detail, 18, tx, y + 72, c["ink2"], 0.15, anchor)
+            x += arrow + gap
+        if i == 3:  # la revue humaine, seule étape en couleur
+            sheet.body.append(
+                f'<rect x="{x - 10:.0f}" y="{y - 58}" width="{width + 20:.0f}" height="76" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>'
+            )
+        sheet.text(faces["fin"], word, size, x, y, c["sur"] if i == 3 else c["ink"], 0.5)
         sheet.body.append("</g>")
-    route = f"M{xs[0]} {y}H{xs[3]}V{y - 15}C{xs[3]} {y - 96} {xs[1]} {y - 96} {xs[1]} {y - 17}V{y}H{xs[4]}"
-    sheet.body.append(
-        f'<circle r="6" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1">'
-        f'<animateMotion dur="11s" repeatCount="indefinite" path="{route}"/></circle>'
-    )
+        x += width + gap
+    sheet.rule(y + 48, delay=0.6)
+    sheet.text(faces["mono"], t["regle"], 13, X0, y + 80, c["ink2"], 1.8, attrs=' class="p" style="animation-delay:1s"')
+    sheet.height = y + 104
     return sheet.render()
 
 
@@ -638,125 +543,29 @@ def entete(theme, faces, left, right):
     return sheet.render()
 
 
-def lerp(a, b, t):
-    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-
-
-def vignette(name, c):
-    """Croquis (132 × 132) propre à chaque projet : traits tirés à la main, jaune au surligneur."""
-    rng = random.Random(zlib.crc32(name.encode()))
-    ink, line, faint, accent, dark = c["ink"], c["ink2"], c["trait"], c["accent"], c["sur"]
-    out = []
-
-    def pen(d, colour=line, width=1.15, extra=""):
-        out.append(f'<path stroke="{colour}" stroke-width="{width}" {extra} d="{d}"/>')
-
-    def twice(make, colour=line, width=1.15):
-        pen(make(), colour, width)
-        pen(make(), colour, width * 0.85, 'opacity=".4"')
-
-    def marker(d, width, delay=0.6, cap="butt"):
-        out.append(
-            f'<path class="f" pathLength="1" stroke="{accent}" style="animation-delay:{delay:.2f}s;stroke-width:{width};stroke-linecap:{cap}" d="{d}"/>'
-        )
-
-    if name == "jepa-demo":
-        cell, ox = 24, 6
-        corner = lambda r, k: (ox + k * cell, ox + r * cell)  # noqa: E731
-        block = inset(corner(1, 2), corner(1, 4), corner(3, 4), corner(3, 2), 0.1)
-        marker(hatch(rng, *block, n=9), 6.5, cap="round")
-        for r, k in ((0, 0), (0, 3), (2, 0), (3, 1), (4, 3), (4, 4), (1, 0)):
-            quad = inset(corner(r, k), corner(r, k + 1), corner(r + 1, k + 1), corner(r + 1, k), 0.16)
-            pen(hatch(rng, *quad, n=4), line, 0.9, 'opacity=".6"')
-        for i in range(6):
-            pen(stroke(rng, corner(i, 0), corner(i, 5)), line)
-            pen(stroke(rng, corner(0, i), corner(5, i)), line)
-    elif name == "immo_diffusion":
-        pen(stroke(rng, (6, 99), (126, 99), 1.2), faint)
-        twice(lambda: sketch(rng, [(24, 98), (24, 58), (52, 35), (80, 58), (80, 98)]))
-        pen(sketch(rng, [(46, 98), (46, 76), (58, 76), (58, 98)]), line)
-        pen(sketch(rng, [(80, 66), (112, 66), (112, 98)]), line, 1.15, 'stroke-dasharray="4 4"')
-        out.append('<g class="g">')
-        marker(smooth(wobble(rng, [(66, 20), (66, 112)], 1.2, 30)), 9, 0.4)
-        pen(stroke(rng, (66, 22), (66, 110), 0.9), dark, 1.3)
-        out.append("</g>")
-    elif name == "pulse-ai":
-        frame = [(46, 5), (86, 5), (95, 14), (95, 118), (86, 127), (46, 127), (37, 118), (37, 14)]
-        twice(lambda: smooth(wobble(rng, [*frame, frame[0], frame[1]], 0.6, 12)))
-        marker(smooth(wobble(rng, [(43, 60), (89, 59)], 1.2, 30)), 13)
-        pen(sketch(rng, [(45, 60), (56, 60), (62, 43), (70, 78), (76, 60), (87, 60)], amp=0.5, over=1), dark, 1.5)
-        pen(stroke(rng, (45, 94), (87, 94)) + stroke(rng, (45, 106), (72, 106)), faint)
-    elif name == "PATHFINDER.ai":
-        twice(lambda: sketch(rng, [(8, 22), (56, 22), (56, 94), (8, 94)], closed=True))
-        pen(stroke(rng, (16, 38), (48, 38)) + stroke(rng, (16, 50), (48, 50)) + stroke(rng, (16, 62), (37, 62)), faint)
-        pen(bend(rng, (60, 58), (84, 58), (76, 90), (92, 90)), line, 1.15, 'stroke-dasharray="4 4"')
-        marker(hatch(rng, (102, 84), (118, 84), (118, 96), (102, 96), n=5), 5, cap="round")
-        twice(lambda: ring(rng, 110, 90, 15))
-    elif name in ("Blob_IA", "Graph_Scheduling"):
-        if name == "Blob_IA":
-            pts = [(12, 66), (40, 26), (46, 98), (76, 58), (84, 114), (108, 22), (120, 80)]
-            edges = [(0, 1), (0, 2), (1, 3), (2, 3), (2, 4), (3, 5), (3, 6), (4, 6), (1, 5), (5, 6)]
-            best = [0, 2, 3, 6]
-        else:
-            pts = [(10, 66), (48, 30), (48, 102), (88, 30), (88, 102), (124, 66)]
-            edges = [(0, 1), (0, 2), (1, 3), (2, 4), (1, 4), (3, 5), (4, 5)]
-            best = [0, 2, 4, 5]
-        marker(smooth(wobble(rng, [pts[i] for i in best], 1.2, 30)), 9, cap="round")
-        chosen = set(zip(best, best[1:], strict=False))
-        for a, b in edges:
-            if (a, b) in chosen:
-                pen(stroke(rng, pts[a], pts[b], 0.7, 0), dark, 1.5)
-            else:
-                pen(stroke(rng, pts[a], pts[b], 0.9, 0), line, 1, 'opacity=".55"')
-        for i, (x, y) in enumerate(pts):
-            pen(ring(rng, x, y, 5 if i in best else 3.6, 0.5), dark if i in best else line, 1.3 if i in best else 1)
-    elif name == "DataCamp_":
-        twice(lambda: bend(rng, (6, 66), (40, 12), (92, 12), (126, 66)))
-        pen(bend(rng, (6, 66), (40, 116), (92, 116), (126, 66)), line)
-        for x, y, dx, dy in ((34, 34, -5, -9), (52, 25, -2, -10), (72, 24, 2, -10), (92, 31, 5, -9)):
-            pen(stroke(rng, (x, y), (x + dx, y + dy), 0.3, 0), line)
-        marker(hatch(rng, (57, 59), (75, 59), (75, 74), (57, 74), n=6), 5, cap="round")
-        twice(lambda: ring(rng, 66, 66, 24))
-        pen(ring(rng, 66, 66, 10, 0.5), dark, 1.3)
-    elif name == "rubiks-cube":
-        top, right, low_r, low, low_l, left, mid = (66, 12), (112, 39), (112, 93), (66, 120), (20, 93), (20, 39), (66, 66)
-        quads = [(left, top, right, mid), (left, mid, low, low_l), (mid, right, low_r, low)]
-        a, b, d, e = quads[0]
-        cell = [lerp(lerp(a, b, u), lerp(e, d, u), v) for u, v in ((1 / 3, 1 / 3), (2 / 3, 1 / 3), (2 / 3, 2 / 3), (1 / 3, 2 / 3))]
-        marker(hatch(rng, *inset(*cell, 0.12), n=6), 4, cap="round")
-        for p, q, r, s in quads:
-            pen(sketch(rng, [p, q, r, s], closed=True, amp=0.6), line)
-            for k in (1 / 3, 2 / 3):
-                pen(stroke(rng, lerp(p, q, k), lerp(s, r, k), 0.5, 0) + stroke(rng, lerp(p, s, k), lerp(q, r, k), 0.5, 0), line, 0.9, 'opacity=".5"')
-    return "".join(out)
-
-
-def carte(theme, faces, projet, column, order, lang):
+def ligne(theme, faces, projet, order, lang, wide):
+    """Une ligne de projet. Étroite (700) quand une capture se place à sa droite, pleine largeur sinon."""
     c = THEMES[theme]
     name, tech, year, descs = projet
     desc = descs[lang]
-    x0, x1 = (36, 588) if column == 0 else (12, 564)
-    lines = faces["texte"].wrap(desc, 21, x1 - x0 - 176)
-    sheet = Sheet(theme, 284, f"{name} — {desc}", width=600)
-    delay = 0.1 + order * 0.08
-    sheet.rule(14, x0, x1, delay)
+    width = W if wide else 700
+    right = X1 if wide else 664
+    lines = faces["texte"].wrap(desc, 21, 560)
+    sheet = Sheet(theme, 260 if not wide else 214, f"{name} — {desc}", width=width)
+    delay = 0.1 + order * 0.06
+    sheet.rule(14, X0, right if wide else 700, delay)
     sheet.body.append(f'<g class="r" style="animation-delay:{delay + 0.2:.2f}s">')
-    sheet.text(faces["mono"], f"{tech}  —  {year}", 13, x0, 48, c["ink2"], 1.6)
-    ax, ay = x1 - 30, 28
+    sheet.text(faces["mono"], f"{tech}  —  {year}", 13, X0, 50, c["ink2"], 1.6)
+    ax, ay = right - 30, 30
     sheet.body.append(
         f'<circle cx="{ax + 14}" cy="{ay + 14}" r="15" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>'
         f'<path fill="none" stroke="#17191B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" '
         f'd="M{ax + 9} {ay + 19}L{ax + 19} {ay + 9}M{ax + 11} {ay + 9}H{ax + 19}V{ay + 17}"/>'
     )
-    size = 44
-    while faces["fin"].width(name, size) > x1 - x0 - 168:
-        size -= 1
-    sheet.text(faces["fin"], name, size, x0 - 2, 128, c["ink"], 0.4)
+    sheet.text(faces["fin"], name, 50, X0 - 2, 124, c["ink"], 0.4)
     for n, line in enumerate(lines):
-        sheet.text(faces["texte"], line, 21, x0, 174 + n * 30, c["ink2"], 0.15)
-    sheet.body.append(
-        f'<g transform="translate({x1 - 134} 106)" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">{vignette(name, c)}</g></g>'
-    )
+        sheet.text(faces["texte"], line, 21, X0, 168 + n * 30, c["ink2"], 0.15)
+    sheet.body.append("</g>")
     return sheet.render()
 
 
@@ -786,35 +595,39 @@ def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def write_readme(path, lang, names):
+def write_readme(path, lang, names, captures):
     t = TEXTES[lang]
 
-    def picture(key, alt, width="100%"):
+    def picture(light, dark, alt, width="100%"):
         return (
-            f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/{names[key, lang, "sombre"]}">'
-            f'<img src="assets/{names[key, lang, "clair"]}" width="{width}" alt="{html.escape(alt)}"></picture>'
+            f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/{dark}">'
+            f'<img src="assets/{light}" width="{width}" alt="{html.escape(alt)}"></picture>'
         )
+
+    def piece(key, alt, width="100%"):
+        return picture(names[key, lang, "clair"], names[key, lang, "sombre"], alt, width)
 
     steps = " → ".join(name.lower() for name, _ in t["etapes"])
     parts = [
-        f'<a href="{t["autre"][1]}">{picture("langue", t["autre"][0].capitalize())}</a>',
-        picture("ouverture", t["alt"]),
-        picture("parcours", t["texte"][1]),
-        picture("usine", f"{t['texte'][2]} : {steps}"),
-        picture("projets", t["texte"][3]),
+        f'<a href="{t["autre"][1]}">{piece("langue", t["autre"][0].capitalize())}</a>',
+        piece("ouverture", t["alt"]),
+        piece("parcours", t["texte"][1]),
+        piece("usine", f"{t['texte'][2]} : {steps}"),
+        piece("projets", t["texte"][3]),
     ]
-    for i in range(0, len(PROJETS), 2):
-        parts.append(
-            "".join(
-                f'<a href="{REPO}/{name}">{picture("carte-" + slug(name), f"{name} — {descs[lang]}", "49.9%")}</a>'
-                for name, _, _, descs in PROJETS[i : i + 2]
-            )
-        )
-    parts.append(picture("pied", ", ".join(t["outils"])))
+    for name, _, _, descs in PROJETS:
+        key, alt = "ligne-" + slug(name), f"{name} — {descs[lang]}"
+        if slug(name) in captures:
+            shot = captures[slug(name)]
+            row = piece(key, alt, "58.33%") + picture(shot["clair"], shot["sombre"], f"{name} : {t['capture']}", "41.66%")
+        else:
+            row = piece(key, alt)
+        parts.append(f'<a href="{REPO}/{name}">{row}</a>')
+    parts.append(piece("pied", ", ".join(t["outils"])))
 
     text = [f"<details>\n<summary>{t['texte'][0]}</summary>", "", f"**{t['texte'][1]}**", ""]
     text += [f"- **{period}** {x[lang][0]}. {x[lang][1]}" for period, _, x in PARCOURS]
-    text += ["", f"**{t['texte'][2]}**", "", f"- {steps}", "", f"**{t['texte'][3]}**", ""]
+    text += ["", f"**{t['texte'][2]}**", "", f"- {steps}. {t['regle'].capitalize()}.", "", f"**{t['texte'][3]}**", ""]
     text += [f"- [{name}]({REPO}/{name}) — {descs[lang]}" for name, _, _, descs in PROJETS]
     text += ["", "</details>"]
     parts.append("\n".join(text))
@@ -838,6 +651,11 @@ def main():
     out.mkdir(exist_ok=True)
     for old in out.glob("*.svg"):
         old.unlink()
+    # Captures préparées par outils/captures.py : capture-<projet>-<thème>-<empreinte>.webp
+    captures = {}
+    for shot in out.glob("capture-*.webp"):
+        project, theme, _ = shot.stem[len("capture-") :].rsplit("-", 2)
+        captures.setdefault(project, {})[theme] = shot.name
     names = {}
     for lang, t in TEXTES.items():
         for theme in THEMES:
@@ -846,21 +664,20 @@ def main():
                 "ouverture": ouverture(theme, faces, lang),
                 "parcours": parcours(theme, faces, lang),
                 "usine": usine(theme, faces, lang),
-                "projets": entete(
-                    theme, faces, t["projets"][0], f"{len(PROJETS)} {t['projets'][1]}"
-                ),
+                "projets": entete(theme, faces, t["projets"][0], f"{len(PROJETS)} {t['projets'][1]}"),
                 "pied": pied(theme, faces, lang),
             }
             for i, projet in enumerate(PROJETS):
-                files[f"carte-{slug(projet[0])}"] = carte(theme, faces, projet, i % 2, i, lang)
+                key = slug(projet[0])
+                files[f"ligne-{key}"] = ligne(theme, faces, projet, i, lang, wide=key not in captures)
             for key, content in files.items():
                 mark = hashlib.sha256(content.encode()).hexdigest()[:6]
                 names[key, lang, theme] = f"{key}-{lang}-{theme}-{mark}.svg"
                 (out / names[key, lang, theme]).write_text(content, encoding="utf-8")
-    write_readme(root / "README.md", "fr", names)
-    write_readme(root / "README.en.md", "en", names)
-    total = sum(f.stat().st_size for f in out.glob("*.svg"))
-    print(f"{len(list(out.glob('*.svg')))} fichiers, {total // 1024} Ko")
+    write_readme(root / "README.md", "fr", names, captures)
+    write_readme(root / "README.en.md", "en", names, captures)
+    total = sum(f.stat().st_size for f in out.iterdir())
+    print(f"{len(list(out.iterdir()))} fichiers, {total // 1024} Ko")
 
 
 if __name__ == "__main__":

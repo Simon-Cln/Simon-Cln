@@ -4,17 +4,25 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/parcours-fr-sombre-add0bf.svg"><img src="assets/parcours-fr-clair-8cdc2e.svg" width="100%" alt="Parcours"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/usine-fr-sombre-3aaa21.svg"><img src="assets/usine-fr-clair-407760.svg" width="100%" alt="Usine agentique : besoin → spécification → agents → revue humaine → code"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/usine-fr-sombre-105d35.svg"><img src="assets/usine-fr-clair-4757fa.svg" width="100%" alt="Usine agentique : besoin → spécification → agents → revue humaine → code"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/projets-fr-sombre-042e01.svg"><img src="assets/projets-fr-clair-ec4a43.svg" width="100%" alt="Projets"></picture>
 
-<a href="https://github.com/Simon-Cln/jepa-demo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/carte-jepa-demo-fr-sombre-5fc845.svg"><img src="assets/carte-jepa-demo-fr-clair-4de1d0.svg" width="49.9%" alt="jepa-demo — Démonstrateur interactif de JEPA : masquage, espace latent, world model et agents en simulation."></picture></a><a href="https://github.com/Simon-Cln/immo_diffusion"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/carte-immo-diffusion-fr-sombre-71018d.svg"><img src="assets/carte-immo-diffusion-fr-clair-bec0e0.svg" width="49.9%" alt="immo_diffusion — Génère la projection d’un bien immobilier à partir d’une photo et la compare à l’original."></picture></a>
+<a href="https://github.com/Simon-Cln/jepa-demo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-jepa-demo-fr-sombre-6955a9.svg"><img src="assets/ligne-jepa-demo-fr-clair-99f80f.svg" width="100%" alt="jepa-demo — Démonstrateur interactif de JEPA : masquage, espace latent, world model et agents en simulation."></picture></a>
 
-<a href="https://github.com/Simon-Cln/pulse-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/carte-pulse-ai-fr-sombre-801e2d.svg"><img src="assets/carte-pulse-ai-fr-clair-574e62.svg" width="49.9%" alt="pulse-ai — Application iOS de veille technique en IA."></picture></a><a href="https://github.com/Simon-Cln/PATHFINDER.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/carte-pathfinder-ai-fr-sombre-4c8026.svg"><img src="assets/carte-pathfinder-ai-fr-clair-7e8e35.svg" width="49.9%" alt="PATHFINDER.ai — Recherche de stages à partir d’un CV, avec lettre de motivation générée."></picture></a>
+<a href="https://github.com/Simon-Cln/immo_diffusion"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-immo-diffusion-fr-sombre-5d5ae1.svg"><img src="assets/ligne-immo-diffusion-fr-clair-b31b2c.svg" width="58.33%" alt="immo_diffusion — Génère la projection d’un bien immobilier à partir d’une photo et la compare à l’original."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-immo-diffusion-sombre-76f5a2.webp"><img src="assets/capture-immo-diffusion-clair-87caec.webp" width="41.66%" alt="immo_diffusion : capture du projet"></picture></a>
 
-<a href="https://github.com/Simon-Cln/Blob_IA"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/carte-blob-ia-fr-sombre-b617a7.svg"><img src="assets/carte-blob-ia-fr-clair-8048fd.svg" width="49.9%" alt="Blob_IA — Calcul d’itinéraires dans Paris : Dijkstra comparé à un algorithme inspiré du blob."></picture></a><a href="https://github.com/Simon-Cln/Graph_Scheduling"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/carte-graph-scheduling-fr-sombre-17268f.svg"><img src="assets/carte-graph-scheduling-fr-clair-cb2e1d.svg" width="49.9%" alt="Graph_Scheduling — Visualisation de graphes d’ordonnancement et détection de circuits."></picture></a>
+<a href="https://github.com/Simon-Cln/pulse-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-pulse-ai-fr-sombre-e2a38d.svg"><img src="assets/ligne-pulse-ai-fr-clair-a0f298.svg" width="100%" alt="pulse-ai — Application iOS de veille technique en IA."></picture></a>
 
-<a href="https://github.com/Simon-Cln/DataCamp_"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/carte-datacamp-fr-sombre-bbb068.svg"><img src="assets/carte-datacamp-fr-clair-d7eb85.svg" width="49.9%" alt="DataCamp_ — Classification d’images de l’œil pour la détection de cancer."></picture></a><a href="https://github.com/Simon-Cln/rubiks-cube"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/carte-rubiks-cube-fr-sombre-c3803d.svg"><img src="assets/carte-rubiks-cube-fr-clair-e8473d.svg" width="49.9%" alt="rubiks-cube — Simulateur et solveur de Rubik’s Cube."></picture></a>
+<a href="https://github.com/Simon-Cln/PATHFINDER.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-pathfinder-ai-fr-sombre-9bc883.svg"><img src="assets/ligne-pathfinder-ai-fr-clair-5457ae.svg" width="58.33%" alt="PATHFINDER.ai — Recherche de stages à partir d’un CV, avec lettre de motivation générée."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-pathfinder-ai-sombre-a24421.webp"><img src="assets/capture-pathfinder-ai-clair-cfc61c.webp" width="41.66%" alt="PATHFINDER.ai : capture du projet"></picture></a>
+
+<a href="https://github.com/Simon-Cln/Blob_IA"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-blob-ia-fr-sombre-caddb6.svg"><img src="assets/ligne-blob-ia-fr-clair-f76d1c.svg" width="58.33%" alt="Blob_IA — Calcul d’itinéraires dans Paris : Dijkstra comparé à un algorithme inspiré du blob."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-blob-ia-sombre-517819.webp"><img src="assets/capture-blob-ia-clair-812d3a.webp" width="41.66%" alt="Blob_IA : capture du projet"></picture></a>
+
+<a href="https://github.com/Simon-Cln/Graph_Scheduling"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-graph-scheduling-fr-sombre-c58c5c.svg"><img src="assets/ligne-graph-scheduling-fr-clair-60cda1.svg" width="58.33%" alt="Graph_Scheduling — Visualisation de graphes d’ordonnancement et détection de circuits."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-graph-scheduling-sombre-93c3a2.webp"><img src="assets/capture-graph-scheduling-clair-041faa.webp" width="41.66%" alt="Graph_Scheduling : capture du projet"></picture></a>
+
+<a href="https://github.com/Simon-Cln/DataCamp_"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-datacamp-fr-sombre-48a30e.svg"><img src="assets/ligne-datacamp-fr-clair-e23d66.svg" width="100%" alt="DataCamp_ — Classification d’images de l’œil pour la détection de cancer."></picture></a>
+
+<a href="https://github.com/Simon-Cln/rubiks-cube"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-rubiks-cube-fr-sombre-02f218.svg"><img src="assets/ligne-rubiks-cube-fr-clair-bfd462.svg" width="58.33%" alt="rubiks-cube — Simulateur et solveur de Rubik’s Cube."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-rubiks-cube-sombre-bcce51.webp"><img src="assets/capture-rubiks-cube-clair-c4caea.webp" width="41.66%" alt="rubiks-cube : capture du projet"></picture></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/pied-fr-sombre-7b17dd.svg"><img src="assets/pied-fr-clair-a81efd.svg" width="100%" alt="Computer Vision, Digital Twin, World Models, Spec-Driven Development, SDLC agentique, PyTorch, React"></picture>
 
@@ -31,7 +39,7 @@
 
 **Usine agentique**
 
-- besoin → spécification → agents → revue humaine → code
+- besoin → spécification → agents → revue humaine → code. La revue peut renvoyer à la spécification.
 
 **Projets**
 
