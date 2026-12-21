@@ -222,11 +222,11 @@ PROJETS = [
     ),
     (
         "pulse-ai",
-        "SWIFTUI / FASTAPI",
+        "SWIFTUI / REACT / FASTAPI",
         "2026",
         {
-            "fr": "Application iOS de veille technique en IA.",
-            "en": "iOS app for AI technical watch.",
+            "fr": "Veille technique en IA, sur iPhone et sur le web : briefs générés, score de pertinence par sujet.",
+            "en": "AI technical watch, on iPhone and on the web: generated briefs, relevance score per topic.",
         },
     ),
     (

@@ -16,7 +16,7 @@
 
 <a href="https://github.com/Simon-Cln/immo_diffusion"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-immo-diffusion-fr-sombre-8ff396.svg"><img src="assets/ligne-immo-diffusion-fr-clair-fe2733.svg" width="58.33%" alt="immo_diffusion — Génère la projection d’un bien immobilier à partir d’une photo et la compare à l’original."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-immo-diffusion-sombre-76f5a2.webp"><img src="assets/capture-immo-diffusion-clair-87caec.webp" width="41.66%" alt="immo_diffusion : capture du projet"></picture></a>
 
-<a href="https://github.com/Simon-Cln/pulse-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-pulse-ai-fr-sombre-e579da.svg"><img src="assets/ligne-pulse-ai-fr-clair-9b7f09.svg" width="100%" alt="pulse-ai — Application iOS de veille technique en IA."></picture></a>
+<a href="https://github.com/Simon-Cln/pulse-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-pulse-ai-fr-sombre-bdc6c2.svg"><img src="assets/ligne-pulse-ai-fr-clair-714c17.svg" width="58.33%" alt="pulse-ai — Veille technique en IA, sur iPhone et sur le web : briefs générés, score de pertinence par sujet."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-pulse-ai-sombre-8156db.webp"><img src="assets/capture-pulse-ai-clair-da8b51.webp" width="41.66%" alt="pulse-ai : capture du projet"></picture></a>
 
 <a href="https://github.com/Simon-Cln/PATHFINDER.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-pathfinder-ai-fr-sombre-de692a.svg"><img src="assets/ligne-pathfinder-ai-fr-clair-c7b6c1.svg" width="58.33%" alt="PATHFINDER.ai — Recherche de stages à partir d’un CV, avec lettre de motivation générée."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-pathfinder-ai-sombre-a24421.webp"><img src="assets/capture-pathfinder-ai-clair-cfc61c.webp" width="41.66%" alt="PATHFINDER.ai : capture du projet"></picture></a>
 
@@ -57,7 +57,7 @@
 - [AH_CTT](https://github.com/Simon-Cln/AH_CTT) — Détection de défauts sur de très grands scans avec très peu d’annotations : DINOv2 gelé, sonde linéaire, site local d’inspection.
 - [jepa-demo](https://github.com/Simon-Cln/jepa-demo) — Démonstrateur interactif de JEPA : masquage, espace latent, world model et agents en simulation.
 - [immo_diffusion](https://github.com/Simon-Cln/immo_diffusion) — Génère la projection d’un bien immobilier à partir d’une photo et la compare à l’original.
-- [pulse-ai](https://github.com/Simon-Cln/pulse-ai) — Application iOS de veille technique en IA.
+- [pulse-ai](https://github.com/Simon-Cln/pulse-ai) — Veille technique en IA, sur iPhone et sur le web : briefs générés, score de pertinence par sujet.
 - [PATHFINDER.ai](https://github.com/Simon-Cln/PATHFINDER.ai) — Recherche de stages à partir d’un CV, avec lettre de motivation générée.
 - [Blob_IA](https://github.com/Simon-Cln/Blob_IA) — Calcul d’itinéraires dans Paris : Dijkstra comparé à un algorithme inspiré du blob.
 - [Graph_Scheduling](https://github.com/Simon-Cln/Graph_Scheduling) — Visualisation de graphes d’ordonnancement et détection de circuits.

@@ -24,6 +24,7 @@ SOURCES = {
     "computervisionlesson": ("chouette.jpg", 0, (180, 0, 1340, 530)),
     "ah-ctt": ("ahctt.gif", 15, (0, 0, 960, 438)),
     "jepa-demo": ("jepa.jpg", 0, (40, 130, 1460, 778)),
+    "pulse-ai": ("pulse.jpg", 0, (200, 60, 1310, 567)),
     "blob-ia": ("blob.gif", 360, (380, 60, 1880, 745)),
     "datacamp": ("datacamp.jpg", 0, (120, 74, 1480, 695)),
     "graph-scheduling": ("graph.gif", 93, (240, 300, 1600, 921)),
