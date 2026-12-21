@@ -25,6 +25,7 @@ SOURCES = {
     "ah-ctt": ("ahctt.gif", 15, (0, 0, 960, 438)),
     "jepa-demo": ("jepa.jpg", 0, (40, 130, 1460, 778)),
     "blob-ia": ("blob.gif", 360, (380, 60, 1880, 745)),
+    "datacamp": ("datacamp.jpg", 0, (120, 74, 1480, 695)),
     "graph-scheduling": ("graph.gif", 93, (240, 300, 1600, 921)),
     "pathfinder-ai": ("pathfinder.gif", 283, (0, 40, 1280, 624)),
     "rubiks-cube": ("rubiks.gif", 50, (30, 40, 600, 300)),
