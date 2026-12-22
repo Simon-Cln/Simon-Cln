@@ -206,7 +206,7 @@ PROJETS = [
         },
     ),
     (
-        "AH_CTT",
+        "scan-defect-detection",
         "PYTHON / REACT",
         "2026",
         {
@@ -224,7 +224,7 @@ PROJETS = [
         },
     ),
     (
-        "immo_diffusion",
+        "immo-diffusion",
         "NEXT.JS / FASTAPI",
         "2026",
         {
@@ -242,7 +242,7 @@ PROJETS = [
         },
     ),
     (
-        "PATHFINDER.ai",
+        "pathfinder",
         "TYPESCRIPT",
         "2025",
         {
@@ -251,7 +251,7 @@ PROJETS = [
         },
     ),
     (
-        "Blob_IA",
+        "blob-routing",
         "JAVASCRIPT",
         "2025",
         {
@@ -260,7 +260,7 @@ PROJETS = [
         },
     ),
     (
-        "Graph_Scheduling",
+        "graph-scheduling",
         "TYPESCRIPT",
         "2025",
         {
@@ -287,7 +287,7 @@ PROJETS = [
         },
     ),
     (
-        "AssemblySimulator",
+        "assembly-simulator",
         "JAVA",
         "2023",
         {
@@ -296,7 +296,7 @@ PROJETS = [
         },
     ),
     (
-        "Smith_Waterman_Algorithm",
+        "smith-waterman",
         "JAVA",
         "2023",
         {
@@ -305,7 +305,7 @@ PROJETS = [
         },
     ),
     (
-        "Semaphore_Process",
+        "semaphore-process",
         "JAVA",
         "2023",
         {
