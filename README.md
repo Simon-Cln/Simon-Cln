@@ -24,7 +24,7 @@
 
 <a href="https://github.com/Simon-Cln/Graph_Scheduling"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-graph-scheduling-fr-sombre-d95efb.svg"><img src="assets/ligne-graph-scheduling-fr-clair-b9a66c.svg" width="58.33%" alt="Graph_Scheduling — Visualisation de graphes d’ordonnancement et détection de circuits."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-graph-scheduling-sombre-93c3a2.webp"><img src="assets/capture-graph-scheduling-clair-041faa.webp" width="41.66%" alt="Graph_Scheduling : capture du projet"></picture></a>
 
-<a href="https://github.com/Simon-Cln/DataCamp_"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-datacamp-fr-sombre-cc82ae.svg"><img src="assets/ligne-datacamp-fr-clair-5c9b33.svg" width="58.33%" alt="DataCamp_ — Classification d’images de l’œil pour la détection de cancer."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-datacamp-sombre-e83b20.webp"><img src="assets/capture-datacamp-clair-6d4790.webp" width="41.66%" alt="DataCamp_ : capture du projet"></picture></a>
+<a href="https://github.com/Simon-Cln/retina-screen"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-retina-screen-fr-sombre-defd4a.svg"><img src="assets/ligne-retina-screen-fr-clair-8d4a42.svg" width="58.33%" alt="retina-screen — Dépistage de pathologies rétiniennes sur photo de fond d’œil : modèle multi-label, carte de chaleur, rapport."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-retina-screen-sombre-e83b20.webp"><img src="assets/capture-retina-screen-clair-6d4790.webp" width="41.66%" alt="retina-screen : capture du projet"></picture></a>
 
 <a href="https://github.com/Simon-Cln/rubiks-cube"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-rubiks-cube-fr-sombre-29563c.svg"><img src="assets/ligne-rubiks-cube-fr-clair-d89161.svg" width="58.33%" alt="rubiks-cube — Simulateur et solveur de Rubik’s Cube."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-rubiks-cube-sombre-7ca1cc.webp"><img src="assets/capture-rubiks-cube-clair-e9c56b.webp" width="41.66%" alt="rubiks-cube : capture du projet"></picture></a>
 
@@ -61,7 +61,7 @@
 - [PATHFINDER.ai](https://github.com/Simon-Cln/PATHFINDER.ai) — Recherche de stages à partir d’un CV, avec lettre de motivation générée.
 - [Blob_IA](https://github.com/Simon-Cln/Blob_IA) — Calcul d’itinéraires dans Paris : Dijkstra comparé à un algorithme inspiré du blob.
 - [Graph_Scheduling](https://github.com/Simon-Cln/Graph_Scheduling) — Visualisation de graphes d’ordonnancement et détection de circuits.
-- [DataCamp_](https://github.com/Simon-Cln/DataCamp_) — Classification d’images de l’œil pour la détection de cancer.
+- [retina-screen](https://github.com/Simon-Cln/retina-screen) — Dépistage de pathologies rétiniennes sur photo de fond d’œil : modèle multi-label, carte de chaleur, rapport.
 - [rubiks-cube](https://github.com/Simon-Cln/rubiks-cube) — Simulateur et solveur de Rubik’s Cube.
 - [AssemblySimulator](https://github.com/Simon-Cln/AssemblySimulator) — Simulateur d’assembleur : unité arithmétique, mémoire, pile et exécution de programmes.
 - [Smith_Waterman_Algorithm](https://github.com/Simon-Cln/Smith_Waterman_Algorithm) — Alignement local de séquences d’ADN par l’algorithme de Smith-Waterman.
