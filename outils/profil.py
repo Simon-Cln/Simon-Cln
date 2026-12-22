@@ -257,12 +257,12 @@ PROJETS = [
         },
     ),
     (
-        "DataCamp_",
+        "retina-screen",
         "PYTHON",
-        "2023",
+        "2026",
         {
-            "fr": "Classification d’images de l’œil pour la détection de cancer.",
-            "en": "Eye image classification for cancer detection.",
+            "fr": "Dépistage de pathologies rétiniennes sur photo de fond d’œil : modèle multi-label, carte de chaleur, rapport.",
+            "en": "Retinal disease screening on fundus photographs: multi-label model, heatmap, report.",
         },
     ),
     (

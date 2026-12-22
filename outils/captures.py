@@ -26,7 +26,7 @@ SOURCES = {
     "jepa-demo": ("jepa.jpg", 0, (40, 130, 1460, 778)),
     "pulse-ai": ("pulse.jpg", 0, (200, 60, 1310, 567)),
     "blob-ia": ("blob.gif", 360, (380, 60, 1880, 745)),
-    "datacamp": ("datacamp.jpg", 0, (0, 0, 1456, 665)),
+    "retina-screen": ("retina.jpg", 0, (0, 0, 1456, 665)),
     "graph-scheduling": ("graph.gif", 93, (240, 300, 1600, 921)),
     "pathfinder-ai": ("pathfinder.jpg", 0, (0, 58, 1456, 723)),
     "rubiks-cube": ("rubiks.gif", 50, (30, 40, 600, 300)),
