@@ -197,7 +197,7 @@ PARCOURS = [
 # (dépôt, techniques, année, {langue: description})
 PROJETS = [
     (
-        "ComputerVisionLesson",
+        "vision-academy",
         "REACT / FASTAPI",
         "2026",
         {

@@ -8,7 +8,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/projets-fr-sombre-651df9.svg"><img src="assets/projets-fr-clair-b5e56e.svg" width="100%" alt="Projets"></picture>
 
-<a href="https://github.com/Simon-Cln/ComputerVisionLesson"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-computervisionlesson-fr-sombre-84676f.svg"><img src="assets/ligne-computervisionlesson-fr-clair-9e2617.svg" width="58.33%" alt="ComputerVisionLesson — Chouette : plateforme locale pour apprendre la computer vision, le deep learning et la physical AI. Leçons, notebooks exécutés, checks de comportement, tuteur."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-computervisionlesson-sombre-2cb23b.webp"><img src="assets/capture-computervisionlesson-clair-76b8fe.webp" width="41.66%" alt="ComputerVisionLesson : capture du projet"></picture></a>
+<a href="https://github.com/Simon-Cln/vision-academy"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-vision-academy-fr-sombre-e19295.svg"><img src="assets/ligne-vision-academy-fr-clair-10f462.svg" width="58.33%" alt="vision-academy — Chouette : plateforme locale pour apprendre la computer vision, le deep learning et la physical AI. Leçons, notebooks exécutés, checks de comportement, tuteur."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-vision-academy-sombre-2cb23b.webp"><img src="assets/capture-vision-academy-clair-76b8fe.webp" width="41.66%" alt="vision-academy : capture du projet"></picture></a>
 
 <a href="https://github.com/Simon-Cln/scan-defect-detection"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-scan-defect-detection-fr-sombre-8296df.svg"><img src="assets/ligne-scan-defect-detection-fr-clair-8ec90e.svg" width="58.33%" alt="scan-defect-detection — Détection de défauts sur de très grands scans avec très peu d’annotations : DINOv2 gelé, sonde linéaire, site local d’inspection."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-scan-defect-detection-sombre-7366ec.webp"><img src="assets/capture-scan-defect-detection-clair-d6602e.webp" width="41.66%" alt="scan-defect-detection : capture du projet"></picture></a>
 
@@ -53,7 +53,7 @@
 
 **Projets**
 
-- [ComputerVisionLesson](https://github.com/Simon-Cln/ComputerVisionLesson) — Chouette : plateforme locale pour apprendre la computer vision, le deep learning et la physical AI. Leçons, notebooks exécutés, checks de comportement, tuteur.
+- [vision-academy](https://github.com/Simon-Cln/vision-academy) — Chouette : plateforme locale pour apprendre la computer vision, le deep learning et la physical AI. Leçons, notebooks exécutés, checks de comportement, tuteur.
 - [scan-defect-detection](https://github.com/Simon-Cln/scan-defect-detection) — Détection de défauts sur de très grands scans avec très peu d’annotations : DINOv2 gelé, sonde linéaire, site local d’inspection.
 - [jepa-demo](https://github.com/Simon-Cln/jepa-demo) — Démonstrateur interactif de JEPA : masquage, espace latent, world model et agents en simulation.
 - [immo-diffusion](https://github.com/Simon-Cln/immo-diffusion) — Génère la projection d’un bien immobilier à partir d’une photo et la compare à l’original.

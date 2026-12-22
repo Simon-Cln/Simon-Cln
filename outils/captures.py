@@ -21,7 +21,7 @@ TONES = {
 }
 # projet : (fichier, image du GIF, recadrage dans la source)
 SOURCES = {
-    "computervisionlesson": ("chouette.jpg", 0, (180, 0, 1340, 530)),
+    "vision-academy": ("chouette.jpg", 0, (180, 0, 1340, 530)),
     "scan-defect-detection": ("ahctt.gif", 15, (0, 0, 960, 438)),
     "jepa-demo": ("jepa.jpg", 0, (40, 130, 1460, 778)),
     "pulse-ai": ("pulse.jpg", 0, (200, 60, 1310, 567)),
