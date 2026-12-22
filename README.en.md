@@ -24,7 +24,7 @@
 
 <a href="https://github.com/Simon-Cln/Graph_Scheduling"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-graph-scheduling-en-sombre-4e2da3.svg"><img src="assets/ligne-graph-scheduling-en-clair-f28d6e.svg" width="58.33%" alt="Graph_Scheduling — Scheduling graph visualisation and cycle detection."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-graph-scheduling-sombre-93c3a2.webp"><img src="assets/capture-graph-scheduling-clair-041faa.webp" width="41.66%" alt="Graph_Scheduling : project screenshot"></picture></a>
 
-<a href="https://github.com/Simon-Cln/DataCamp_"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-datacamp-en-sombre-a04c2d.svg"><img src="assets/ligne-datacamp-en-clair-880aa4.svg" width="58.33%" alt="DataCamp_ — Eye image classification for cancer detection."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-datacamp-sombre-e83b20.webp"><img src="assets/capture-datacamp-clair-6d4790.webp" width="41.66%" alt="DataCamp_ : project screenshot"></picture></a>
+<a href="https://github.com/Simon-Cln/retina-screen"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-retina-screen-en-sombre-263884.svg"><img src="assets/ligne-retina-screen-en-clair-65ab0a.svg" width="58.33%" alt="retina-screen — Retinal disease screening on fundus photographs: multi-label model, heatmap, report."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-retina-screen-sombre-e83b20.webp"><img src="assets/capture-retina-screen-clair-6d4790.webp" width="41.66%" alt="retina-screen : project screenshot"></picture></a>
 
 <a href="https://github.com/Simon-Cln/rubiks-cube"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ligne-rubiks-cube-en-sombre-a1541f.svg"><img src="assets/ligne-rubiks-cube-en-clair-8c2388.svg" width="58.33%" alt="rubiks-cube — Rubik’s Cube simulator and solver."></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/capture-rubiks-cube-sombre-7ca1cc.webp"><img src="assets/capture-rubiks-cube-clair-e9c56b.webp" width="41.66%" alt="rubiks-cube : project screenshot"></picture></a>
 
@@ -61,7 +61,7 @@
 - [PATHFINDER.ai](https://github.com/Simon-Cln/PATHFINDER.ai) — Internship search from a résumé, with a generated cover letter.
 - [Blob_IA](https://github.com/Simon-Cln/Blob_IA) — Route planning in Paris: Dijkstra compared with a slime-mould-inspired algorithm.
 - [Graph_Scheduling](https://github.com/Simon-Cln/Graph_Scheduling) — Scheduling graph visualisation and cycle detection.
-- [DataCamp_](https://github.com/Simon-Cln/DataCamp_) — Eye image classification for cancer detection.
+- [retina-screen](https://github.com/Simon-Cln/retina-screen) — Retinal disease screening on fundus photographs: multi-label model, heatmap, report.
 - [rubiks-cube](https://github.com/Simon-Cln/rubiks-cube) — Rubik’s Cube simulator and solver.
 - [AssemblySimulator](https://github.com/Simon-Cln/AssemblySimulator) — Assembly simulator: arithmetic unit, memory, stack and program execution.
 - [Smith_Waterman_Algorithm](https://github.com/Simon-Cln/Smith_Waterman_Algorithm) — Local DNA sequence alignment with the Smith-Waterman algorithm.
