@@ -4,7 +4,8 @@ Le texte est converti en tracés : aucun service ni police externe, rendu identi
 Les fichiers portent une empreinte de leur contenu, pour qu'un navigateur ne garde pas une
 ancienne version en cache. Le script écrit aussi README.md et README.en.md.
 
-Usage : uv run --with fonttools --with brotli python outils/profil.py ARCHIVO.woff2 B612MONO.woff2
+Usage : uv run --with fonttools --with brotli python outils/profil.py INSTRUMENTSANS.woff2 GEISTMONO.woff2
+(Instrument Sans variable avec les axes wght et wdth, Geist Mono variable.)
 """
 
 # ruff: noqa: E501
@@ -24,28 +25,38 @@ W = 1200
 X0, X1 = 36, 1164
 REPO = "https://github.com/Simon-Cln"
 
+# « ciel » : fond peint (couleur de base, puis six taches), dans les tons de l'accent.
 THEMES = {
     "clair": {
-        "ink": "#17191B",
-        "ink2": "#6E7175",
-        "trait": "#D2D2CC",
+        "ink": "#1D1D1F",
+        "ink2": "#6E6E73",
+        "faint": "#A1A1A6",
+        "trait": "#E2E2DF",
         "accent": "#DDF45B",
         "bord": "#A9BF2C",
-        "sur": "#17191B",
+        "sur": "#1D1D1F",
+        "ciel": ("#E6F38F", ["#FBFDE6", "#DDF45B", "#CBE79A", "#FFF7C4", "#BDE5CC", "#F3F9C0"]),
+        "mot": "#1D1D1F",
+        "point": "#FFFFFF",
     },
     "sombre": {
-        "ink": "#ECECE8",
-        "ink2": "#94989D",
-        "trait": "#30353B",
+        "ink": "#F2F2F0",
+        "ink2": "#9A9CA8",
+        "faint": "#6B6D7A",
+        "trait": "#2B2F36",
         "accent": "#DDF45B",
         "bord": "none",
-        "sur": "#17191B",
+        "sur": "#1D1D1F",
+        "ciel": ("#14170D", ["#2B3212", "#4B5718", "#0D0F09", "#39421A", "#1E2921", "#5A671C"]),
+        "mot": "#F2F2F0",
+        "point": "#DDF45B",
     },
 }
 
 TEXTES = {
     "fr": {
         "role": "CONSULTANT DATA & IA",
+        "titre": ("Consultant", "Data & IA."),
         "lignes": (
             "Computer vision, digital twin, world models.",
             "Usine agentique : spec-driven development, SDLC.",
@@ -77,6 +88,7 @@ TEXTES = {
     },
     "en": {
         "role": "DATA & AI CONSULTANT",
+        "titre": ("Data & AI", "consultant."),
         "lignes": (
             "Computer vision, digital twin, world models.",
             "Agentic software factory: spec-driven development, SDLC.",
@@ -417,90 +429,117 @@ def split_dot(path):
     return "".join(c for c in contours if c is not top), top
 
 
+SERRE = -0.035  # approche des titres, en fraction du corps
+
+
+def titre(sheet, faces, text, size, x, y, fill, anchor="start", attrs=""):
+    """Un titre : Instrument Sans medium, approche serrée."""
+    return sheet.text(faces["titre"], text, size, x, y, fill, SERRE * size, anchor, attrs)
+
+
+def phrase(label):
+    """« USINE AGENTIQUE » -> « Usine agentique »."""
+    return label.capitalize()
+
+
+def ciel(sheet, c, y, height, key):
+    """Fond peint : des taches floues déplacées par du bruit, pour un effet de coups de pinceau."""
+    base, taches = c["ciel"]
+    sheet.extra_defs.append(
+        f'<filter id="{key}d" x="-10%" y="-10%" width="120%" height="120%">'
+        '<feTurbulence type="fractalNoise" baseFrequency="0.006 0.014" numOctaves="4" seed="11" result="a"/>'
+        '<feDisplacementMap in="SourceGraphic" in2="a" scale="260" xChannelSelector="R" yChannelSelector="G" result="b"/>'
+        '<feTurbulence type="fractalNoise" baseFrequency="0.035 0.11" numOctaves="3" seed="4" result="c"/>'
+        '<feDisplacementMap in="b" in2="c" scale="46" xChannelSelector="G" yChannelSelector="B"/></filter>'
+        f'<filter id="{key}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>'
+        f'<clipPath id="{key}c"><rect x="0" y="{y}" width="{W}" height="{height}"/></clipPath>'
+    )
+    formes = [(260, 0.2, 330, 0.21), (980, 0.8, 380, 0.27), (640, 0.6, 300, 0.3), (1010, 0.15, 260, 0.17), (140, 0.85, 320, 0.24), (560, 0.08, 280, 0.13)]
+    ellipses = "".join(
+        f'<ellipse cx="{cx}" cy="{y + fy * height:.0f}" rx="{rx}" ry="{ry * height:.0f}" fill="{fill}" opacity=".92"/>'
+        for (cx, fy, rx, ry), fill in zip(formes, taches)
+    )
+    sheet.body.append(
+        f'<g clip-path="url(#{key}c)" class="p"><rect x="0" y="{y}" width="{W}" height="{height}" fill="{base}"/>'
+        f'<g filter="url(#{key}d)"><g filter="url(#{key}f)">{ellipses}</g></g></g>'
+    )
+
+
+def trait_vertical(sheet, x, y0, y1, delay=0.0):
+    sheet.body.append(
+        f'<path class="f" pathLength="1" stroke="{sheet.c["trait"]}" style="animation-delay:{delay:.2f}s" d="M{x:.0f} {y0:.0f}V{y1:.0f}"/>'
+    )
+
+
 def langue(theme, faces, lang):
     c = THEMES[theme]
-    label = TEXTES[lang]["autre"][0]
-    sheet = Sheet(theme, 44, label.capitalize())
-    sheet.text(faces["mono"], label, 13, X1 - 26, 28, c["ink2"], 2, "end")
+    label = phrase(TEXTES[lang]["autre"][0])
+    sheet = Sheet(theme, 44, label)
+    sheet.text(faces["mono"], label, 16, X1 - 26, 29, c["ink2"], 0, "end")
     sheet.body.append(
-        f'<path fill="none" stroke="{c["ink2"]}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M{X1 - 16} 23.5H{X1}M{X1 - 5} 18.5L{X1} 23.5L{X1 - 5} 28.5"/>'
+        f'<path fill="none" stroke="{c["ink2"]}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M{X1 - 14} 29L{X1 - 4} 19M{X1 - 12} 19H{X1 - 4}V27"/>'
     )
     return sheet.render()
 
 
 def ouverture(theme, faces, lang):
     c, t = THEMES[theme], TEXTES[lang]
-    title = faces["fin"].font
-    _, _, (bx0, by0, bx1, by1) = draw(title, "sica", 100, 0, 0)
-    size = 100 * (X1 - X0) / (bx1 - bx0)
-    top = 112
-    word_h = (by1 - by0) * size / 100
-    baseline = top - by0 * size / 100
-    x = X0 - bx0 * size / 100
-    s_path, x, _ = draw(title, "s", size, x, baseline)
-    i_path, x, _ = draw(title, "i", size, x, baseline)
-    ca_path, _, _ = draw(title, "ca", size, x, baseline)
-    stem, dot = split_dot(i_path)
-    bottom = top + word_h
+    sheet = Sheet(theme, 724, t["alt"])
 
-    sheet = Sheet(theme, bottom + 214, t["alt"])
-    sheet.text(faces["mono"], "SICA", 14, X0, 42, c["ink"], 2.2, attrs=' class="p"')
-    sheet.text(faces["mono"], t["role"], 14, X1, 42, c["ink2"], 2.2, "end", ' class="p"')
-    sheet.rule(62)
-
-    gy, gh = top - 40, word_h + 80
-    matrix = "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0"
-    seeds = ";".join(
-        str(n) for n in (3, 17, 5, 23, 8, 29, 2, 19, 13, 31, 7, 27, 4, 21, 9, 25, 6, 11)
-    )
-    noise = (
-        '<feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11">'
-        f'<animate attributeName="seed" begin="venir.begin" dur="3.6s" values="{seeds}" calcMode="discrete" fill="freeze"/>'
-        f'</feTurbulence><feColorMatrix type="matrix" values="{matrix}"/>'
-    )
-    box = f'filterUnits="userSpaceOnUse" x="0" y="{gy:.0f}" width="{W}" height="{gh:.0f}" color-interpolation-filters="sRGB"'
-    sheet.extra_defs.append(
-        # Le mot sort du bruit : flou qui se resserre, grain qui change à chaque pas, seuil qui descend.
-        f'<filter id="mot" {box}><feGaussianBlur in="SourceGraphic" stdDeviation="0" result="b">'
-        '<animate attributeName="stdDeviation" begin="venir.begin" dur="3.6s" values="30;16;5;0" keyTimes="0;.35;.75;1" fill="freeze"/>'
-        f'</feGaussianBlur>{noise}<feComponentTransfer result="m"><feFuncA type="linear" slope="16" intercept="-10.6">'
-        '<animate id="venir" attributeName="intercept" begin="0s;partir.end+1.2s" dur="3.6s" values="-10.6;-8.6;-5.5;1" keyTimes="0;.3;.75;1" fill="freeze"/>'
-        '<animate id="partir" attributeName="intercept" begin="venir.end+18s" dur="1.4s" values="1;-10.6" fill="freeze"/>'
-        '</feFuncA></feComponentTransfer><feComposite in="b" in2="m" operator="in"/></filter>'
-        f'<filter id="grain" {box}>{noise}<feComponentTransfer result="m"><feFuncA type="linear" slope="16" intercept="-9.9"/>'
-        '</feComponentTransfer><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>'
-        '<radialGradient id="fondu"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-        f'<mask id="bords"><rect x="0" y="{gy:.0f}" width="{W}" height="{gh:.0f}" fill="url(#fondu)"/></mask>'
-    )
+    # Bandeau : la marque à gauche, le rôle dans une case à droite.
     sheet.body.append(
-        f'<g mask="url(#bords)"><rect x="0" y="{gy:.0f}" width="{W}" height="{gh:.0f}" fill="{c["ink"]}" filter="url(#grain)" opacity="0">'
-        '<animate attributeName="opacity" begin="venir.begin" dur="3.6s" values="0;.8;.6;0" keyTimes="0;.2;.7;1" fill="freeze"/></rect></g>'
-        f'<path fill="{c["ink"]}" filter="url(#mot)" d="{s_path}{stem}{ca_path}"/>'
-        # Le point du i tombe en dernier, dans la couleur de l'avatar.
-        f'<path fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1" opacity="0" d="{dot}">'
-        '<animate attributeName="opacity" begin="venir.end-0.2s" dur=".25s" values="0;1" fill="freeze"/>'
-        '<animate attributeName="opacity" begin="partir.begin" dur=".4s" values="1;0" fill="freeze"/>'
-        '<animateTransform attributeName="transform" type="translate" begin="venir.end-0.2s" dur="1s" values="0 -46;0 0" '
-        'calcMode="spline" keyTimes="0;1" keySplines=".19 1 .22 1" fill="freeze"/></path>'
+        f'<circle class="v" cx="{X0 + 8}" cy="32" r="8" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>'
     )
+    titre(sheet, faces, "sica", 26, X0 + 28, 41, c["ink"], attrs=' class="p"')
+    role = " ".join(t["titre"]).rstrip(".")
+    left = X1 - faces["mono"].width(role, 16) - 36
+    trait_vertical(sheet, left, 0, 64)
+    sheet.text(faces["mono"], role, 16, X1, 38, c["ink2"], 0, "end", ' class="p"')
+    sheet.rule(64, 0, W)
 
-    for i, line in enumerate(t["lignes"]):
-        y = bottom + 92 + i * 48
-        sheet.extra_defs.append(
-            f'<clipPath id="c{i}"><rect x="0" y="{y - 38:.0f}" width="{W}" height="52"/></clipPath>'
-        )
-        sheet.body.append(f'<g clip-path="url(#c{i})">')
-        sheet.text(
-            faces["texte"],
-            line,
-            35,
-            X0,
-            y,
-            c["ink"],
-            0.2,
-            attrs=f' class="l" style="animation-delay:{2.2 + i * 0.14:.2f}s"',
-        )
+    # Le titre à gauche, les deux lignes de présentation à droite, alignées sur sa base.
+    for i, line in enumerate(t["titre"]):
+        y = 190 + i * 90
+        sheet.extra_defs.append(f'<clipPath id="t{i}"><rect x="0" y="{y - 82}" width="{W}" height="104"/></clipPath>')
+        sheet.body.append(f'<g clip-path="url(#t{i})">')
+        titre(sheet, faces, line, 88, X0 - 3, y, c["ink"], attrs=f' class="l" style="animation-delay:{0.2 + i * 0.12:.2f}s"')
         sheet.body.append("</g>")
+    lines = []
+    for n, text in enumerate(t["lignes"]):
+        lines += [(part, c["ink"] if n == 0 else c["ink2"]) for part in faces["texte"].wrap(text, 25, 440)]
+    for n, (part, fill) in enumerate(lines):
+        y = 280 - (len(lines) - 1 - n) * 37
+        sheet.text(faces["texte"], part, 25, 716, y, fill, -0.2, attrs=' class="r" style="animation-delay:.5s"')
+    sheet.rule(340, 0, W, 0.3)
+
+    # Le ciel peint, avec le nom en grand. Le point du i prend la couleur de l'accent.
+    ciel(sheet, c, 340, 384, "k")
+    word = faces["titre"].font
+    _, _, (bx0, by0, bx1, by1) = draw(word, "sica", 100, 0, 0, SERRE * 100)
+    size = 100 * 430 / (bx1 - bx0)
+    x = (W - 430) / 2 - bx0 * size / 100
+    baseline = 340 + 192 + (by1 - by0) * size / 200 - by1 * size / 100
+    s_path, x, _ = draw(word, "s", size, x, baseline, SERRE * size)
+    i_path, x, _ = draw(word, "i", size, x, baseline, SERRE * size)
+    ca_path, _, _ = draw(word, "ca", size, x, baseline, SERRE * size)
+    stem, dot = split_dot(i_path)
+    # Le point du i devient un disque, comme un astre dans le ciel peint.
+    xs, ys = [], []
+    for command, values in re.findall(r"([MLHVQC])([^MLHVQCZ]*)", dot):
+        numbers = [float(v) for v in re.findall(r"-?[\d.]+", values)]
+        if command == "H":
+            xs += numbers
+        elif command == "V":
+            ys += numbers
+        else:
+            xs += numbers[0::2]
+            ys += numbers[1::2]
+    cx, cy, radius = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (max(xs) - min(xs)) * 0.62
+    sheet.body.append(
+        f'<g class="r" style="animation-delay:.6s"><path fill="{c["mot"]}" d="{s_path}{stem}{ca_path}"/>'
+        f'<circle cx="{cx:.1f}" cy="{cy - radius * 0.2:.1f}" r="{radius:.1f}" fill="{c["point"]}"/></g>'
+    )
+    sheet.rule(724, 0, W, 0.4)
     sheet.css.append(
         ".l{transform-box:fill-box;animation:monter 1.3s cubic-bezier(.19,1,.22,1) both}"
         "@keyframes monter{from{transform:translateY(120%)}to{transform:none}}"
@@ -509,82 +548,79 @@ def ouverture(theme, faces, lang):
     return sheet.render()
 
 
+def section(sheet, faces, left, right):
+    """En-tête d'une partie : un titre à gauche, une précision en chasse fixe à droite, un trait dessous."""
+    c = sheet.c
+    titre(sheet, faces, left, 46, X0 - 2, 76, c["ink"], attrs=' class="p"')
+    sheet.text(faces["mono"], right, 16, X1, 72, c["ink2"], 0, "end", ' class="p"')
+    sheet.rule(112, 0, W)
+
+
 def parcours(theme, faces, lang):
     c, t = THEMES[theme], TEXTES[lang]
-    rows, y = [], 96
+    rows, y = [], 112
     for period, tag, texts in PARCOURS:
         title, desc = texts[lang]
-        lines = faces["texte"].wrap(desc, 21, 720)
+        lines = faces["texte"].wrap(desc, 21, 800)
         rows.append((y, period, title, lines, tag))
-        y += 92 + len(lines) * 31 + 44
+        y += 96 + len(lines) * 31 + 22
     label = (
         t["texte"][1]
         + " : "
         + " ; ".join(f"{p} {x[lang][0]}. {x[lang][1]}" for p, _, x in PARCOURS)
     )
-    sheet = Sheet(theme, y + 10, label)
-    sheet.text(faces["mono"], t["parcours"], 14, X0, 42, c["ink"], 2.2, attrs=' class="p"')
-    sheet.text(faces["mono"], "2024 — 2026", 14, X1, 42, c["ink2"], 2.2, "end", ' class="p"')
+    sheet = Sheet(theme, y + 1, label)
+    section(sheet, faces, phrase(t["parcours"]), "2024 — 2026")
+    trait_vertical(sheet, 280, 112, y, 0.2)
     for i, (top, period, title, lines, tag) in enumerate(rows):
         delay = 0.15 + i * 0.12
-        sheet.rule(top - 34, delay=delay)
         sheet.body.append(f'<g class="r" style="animation-delay:{delay + 0.2:.2f}s">')
         if period.endswith("—"):
             sheet.body.append(
-                f'<circle class="v" cx="{X0 + 5}" cy="{top + 21}" r="5" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>'
+                f'<circle class="v" cx="{X0 + 5}" cy="{top + 43}" r="5" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>'
             )
-            sheet.text(faces["mono"], period, 14, X0 + 22, top + 26, c["ink"], 1.6)
+            sheet.text(faces["mono"], period, 16, X0 + 22, top + 48, c["ink"])
         else:
-            sheet.text(faces["mono"], period, 14, X0, top + 26, c["ink2"], 1.6)
-        sheet.text(faces["mono"], tag, 12, X0, top + 56, c["ink2"], 1.4)
-        sheet.text(faces["titre"], title, 33, 300, top + 30, c["ink"], 0.2)
+            sheet.text(faces["mono"], period, 16, X0, top + 48, c["ink2"])
+        sheet.text(faces["mono"], tag.lower(), 14, X0, top + 76, c["ink2"])
+        titre(sheet, faces, title, 31, 316, top + 52, c["ink"])
         for n, line in enumerate(lines):
-            sheet.text(faces["texte"], line, 21, 300, top + 76 + n * 31, c["ink2"], 0.15)
+            sheet.text(faces["texte"], line, 21, 316, top + 96 + n * 31, c["ink2"], -0.1)
         sheet.body.append("</g>")
-    sheet.rule(y - 34, delay=0.15 + len(rows) * 0.12)
+        sheet.rule(top + 96 + len(lines) * 31 + 22, 0, W, delay)
     return sheet.render()
 
 
 def usine(theme, faces, lang):
-    """L'usine agentique en une phrase composée : pas de schéma, seulement la chaîne et sa règle."""
+    """L'usine agentique : cinq cases côte à côte, la revue humaine en couleur, et la règle dessous."""
     c, t = THEMES[theme], TEXTES[lang]
-    steps = [name.lower() for name, _ in t["etapes"]]
-    size, gap, arrow = 64, 26, 44
-    sheet = Sheet(theme, 318, f"{t['usine'][0].capitalize()} : " + " → ".join(steps) + f". {t['regle'].capitalize()}.")
-    sheet.text(faces["mono"], t["usine"][0], 14, X0, 42, c["ink"], 2.2, attrs=' class="p"')
-    sheet.text(faces["mono"], t["usine"][1], 14, X1, 42, c["ink2"], 2.2, "end", ' class="p"')
-    sheet.rule(62)
-    x, y, row = X0, 150, 0
-    for i, word in enumerate(steps):
-        width = faces["fin"].width(word, size, 0.5)
-        if i and x + arrow + gap + width > X1:
-            x, y, row = X0, y + 84, row + 1
-        sheet.body.append(f'<g class="r" style="animation-delay:{0.2 + i * 0.14:.2f}s">')
-        if i:
-            ay = y - 21
-            sheet.body.append(
-                f'<path fill="none" stroke="{c["ink2"]}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" '
-                f'd="M{x:.0f} {ay}H{x + arrow:.0f}M{x + arrow - 9:.0f} {ay - 8}L{x + arrow:.0f} {ay}L{x + arrow - 9:.0f} {ay + 8}"/>'
-            )
-            x += arrow + gap
+    steps = t["etapes"]
+    names = [name.lower() for name, _ in steps]
+    sheet = Sheet(theme, 372, f"{phrase(t['usine'][0])} : " + " → ".join(names) + f". {phrase(t['regle'])}.")
+    section(sheet, faces, phrase(t["usine"][0]), t["usine"][1].lower())
+    cell, top, bottom = W / len(steps), 112, 312
+    for i, (name, detail) in enumerate(steps):
+        x = i * cell
+        mine = c["sur"] if i == 3 else c["ink"]
+        sheet.body.append(f'<g class="r" style="animation-delay:{0.2 + i * 0.12:.2f}s">')
         if i == 3:  # la revue humaine, seule étape en couleur
-            sheet.body.append(
-                f'<rect x="{x - 10:.0f}" y="{y - 58}" width="{width + 20:.0f}" height="76" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>'
-            )
-        sheet.text(faces["fin"], word, size, x, y, c["sur"] if i == 3 else c["ink"], 0.5)
+            sheet.body.append(f'<rect x="{x:.0f}" y="{top}" width="{cell:.0f}" height="{bottom - top}" fill="{c["accent"]}"/>')
+        sheet.text(faces["mono"], f"0{i + 1}", 15, x + X0, top + 44, mine if i == 3 else c["ink2"])
+        titre(sheet, faces, phrase(name), 27, x + X0, top + 112, mine)
+        for n, line in enumerate(faces["texte"].wrap(detail, 18, cell - X0 - 16)):
+            sheet.text(faces["texte"], line, 18, x + X0, top + 146 + n * 25, mine if i == 3 else c["ink2"], -0.1)
         sheet.body.append("</g>")
-        x += width + gap
-    sheet.rule(y + 48, delay=0.6)
-    sheet.text(faces["mono"], t["regle"], 13, X0, y + 80, c["ink2"], 1.8, attrs=' class="p" style="animation-delay:1s"')
-    sheet.height = y + 104
+        if i:
+            trait_vertical(sheet, x, top, bottom, 0.2 + i * 0.1)
+    sheet.rule(bottom, 0, W, 0.6)
+    sheet.text(faces["mono"], phrase(t["regle"]) + ".", 16, X0, bottom + 38, c["ink2"], 0, attrs=' class="p" style="animation-delay:1s"')
     return sheet.render()
 
 
 def entete(theme, faces, left, right):
-    c = THEMES[theme]
-    sheet = Sheet(theme, 84, left.capitalize())
-    sheet.text(faces["mono"], left, 14, X0, 52, c["ink"], 2.2, attrs=' class="p"')
-    sheet.text(faces["mono"], right, 14, X1, 52, c["ink2"], 2.2, "end", ' class="p"')
+    sheet = Sheet(theme, 100, phrase(left))
+    titre(sheet, faces, phrase(left), 46, X0 - 2, 76, sheet.c["ink"], attrs=' class="p"')
+    sheet.text(faces["mono"], right.lower(), 16, X1, 72, sheet.c["ink2"], 0, "end", ' class="p"')
     return sheet.render()
 
 
@@ -598,44 +634,44 @@ def ligne(theme, faces, projet, order, lang, wide):
     lines = faces["texte"].wrap(desc, 21, 560)
     sheet = Sheet(theme, 260 if not wide else 214, f"{name} — {desc}", width=width)
     delay = 0.1 + order * 0.06
-    sheet.rule(14, X0, right if wide else 700, delay)
+    sheet.rule(14, 0 if wide else X0, W if wide else 700, delay)
     sheet.body.append(f'<g class="r" style="animation-delay:{delay + 0.2:.2f}s">')
-    sheet.text(faces["mono"], f"{tech}  —  {year}", 13, X0, 50, c["ink2"], 1.6)
+    sheet.text(faces["mono"], f"{tech.lower()} — {year}", 15, X0, 52, c["ink2"])
     ax, ay = right - 30, 30
     sheet.body.append(
         f'<circle cx="{ax + 14}" cy="{ay + 14}" r="15" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>'
-        f'<path fill="none" stroke="#17191B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" '
+        f'<path fill="none" stroke="#1D1D1F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" '
         f'd="M{ax + 9} {ay + 19}L{ax + 19} {ay + 9}M{ax + 11} {ay + 9}H{ax + 19}V{ay + 17}"/>'
     )
-    size = 50
-    while faces["fin"].width(name, size, 0.4) > right - X0 - 50:
+    size = 46
+    while faces["titre"].width(name, size, SERRE * size) > right - X0 - 50:
         size -= 1
-    sheet.text(faces["fin"], name, size, X0 - 2, 124, c["ink"], 0.4)
+    titre(sheet, faces, name, size, X0 - 2, 122, c["ink"])
     for n, line in enumerate(lines):
-        sheet.text(faces["texte"], line, 21, X0, 168 + n * 30, c["ink2"], 0.15)
+        sheet.text(faces["texte"], line, 21, X0, 166 + n * 30, c["ink2"], -0.1)
     sheet.body.append("</g>")
     return sheet.render()
 
 
 def pied(theme, faces, lang):
     c, tools = THEMES[theme], TEXTES[lang]["outils"]
-    sheet = Sheet(theme, 250, ", ".join(tools))
-    sheet.rule(14)
+    sheet = Sheet(theme, 236, ", ".join(tools))
+    sheet.rule(14, 0, W)
     line = " — ".join(tools) + " — "
-    span = faces["fin"].width(line, 96, 1)
-    sheet.extra_defs.append(
-        f'<clipPath id="fenetre"><rect x="{X0}" y="30" width="{X1 - X0}" height="140"/></clipPath>'
-    )
+    size = 76
+    span = faces["titre"].width(line, size, SERRE * size)
+    sheet.extra_defs.append(f'<clipPath id="fenetre"><rect x="0" y="30" width="{W}" height="130"/></clipPath>')
     sheet.body.append('<g clip-path="url(#fenetre)"><g class="m">')
-    sheet.text(faces["fin"], line + line, 96, X0, 136, c["ink"], 1)
+    titre(sheet, faces, line + line, size, X0, 122, c["ink"])
     sheet.body.append("</g></g>")
     sheet.css.append(
         f".m{{animation:defiler 46s linear infinite}}@keyframes defiler{{to{{transform:translateX(-{span:.0f}px)}}}}"
         "@media (prefers-reduced-motion:reduce){.m{animation:none}}"
     )
-    sheet.rule(188)
-    sheet.text(faces["mono"], "SICA", 14, X0, 222, c["ink"], 2.2)
-    sheet.text(faces["mono"], "2026", 14, X1, 222, c["ink2"], 2.2, "end")
+    sheet.rule(174, 0, W)
+    sheet.body.append(f'<circle cx="{X0 + 6}" cy="203" r="6" fill="{c["accent"]}" stroke="{c["bord"]}" stroke-width="1"/>')
+    titre(sheet, faces, "sica", 20, X0 + 22, 210, c["ink"])
+    sheet.text(faces["mono"], "2026", 16, X1, 209, c["ink2"], 0, "end")
     return sheet.render()
 
 
@@ -683,16 +719,15 @@ def write_readme(path, lang, names, captures):
 
 
 def main():
-    archivo, b612 = sys.argv[1], sys.argv[2]
+    sans, mono = sys.argv[1], sys.argv[2]
 
-    def instance(wght, wdth):
-        return instancer.instantiateVariableFont(TTFont(archivo), {"wght": wght, "wdth": wdth})
+    def instance(path, **axes):
+        return instancer.instantiateVariableFont(TTFont(path), axes)
 
     faces = {
-        "fin": Face("a", instance(200, 125)),
-        "titre": Face("b", instance(300, 112)),
-        "texte": Face("c", instance(340, 104)),
-        "mono": Face("m", TTFont(b612)),
+        "titre": Face("b", instance(sans, wght=500, wdth=100)),
+        "texte": Face("c", instance(sans, wght=400, wdth=100)),
+        "mono": Face("m", instance(mono, wght=400)),
     }
     root = Path(__file__).resolve().parent.parent
     out = root / "assets"
